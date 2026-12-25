@@ -1,0 +1,4 @@
+# KeepBy (com.arsh.keepby) — AdMob app-ads.txt
+# Hosted at https://arsh342.github.io/keepby/app-ads.txt (GitHub Pages, served from site/).
+# Declare https://arsh342.github.io/keepby as the developer website in Play Console.
+google.com, pub-1944520057755652, DIRECT, f08c47fec0942fa0

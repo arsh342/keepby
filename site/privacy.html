@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KeepBy Privacy Policy</title>
+  <meta name="description" content="KeepBy Privacy Policy — screenshots, OCR and deadline records stay on your device. Advertising data is handled by Google Mobile Ads under your consent choices." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #F1F1F3; --surface: #FCFCFF; --text: #1C1C1E; --variant: #6E6E73;
+      --primary: #387AFF; --border: #CAC4D0; --radius: 28px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #010102; --surface: #17171A; --text: #F5F5F5; --variant: #98989C;
+        --border: #48484A;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.65; margin: 0; padding: 40px 20px 64px;
+    }
+    article {
+      max-width: 760px; margin: 0 auto; background: var(--surface);
+      border-radius: var(--radius); padding: 36px 34px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    h1 { font-size: 1.9rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+    p, li { color: var(--variant); }
+    p strong, li strong { color: var(--text); }
+    a { color: var(--primary); }
+    .meta { font-size: 0.9rem; }
+    .back { display: inline-block; margin-bottom: 18px; text-decoration: none; font-weight: 600; }
+    ul { padding-left: 22px; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <article>
+    <a class="back" href="index.html">&larr; KeepBy home</a>
+    <h1>KeepBy Privacy Policy</h1>
+    <p class="meta">Effective date: 25 December 2026<br />App: KeepBy (package <code>com.arsh.keepby</code>)</p>
+
+    <p>
+      KeepBy is an offline-first Android utility that turns screenshots, photos and PDF
+      invoices into tracked deadlines (return windows, warranties, event tickets and
+      temporary codes). This policy explains what data the app handles, where it stays,
+      and what leaves your device.
+    </p>
+
+    <h2>Data that stays on your device</h2>
+    <p>
+      The following data is stored <strong>only on your device</strong>, in the app's
+      private storage. It is never transmitted to us or to any server we operate —
+      KeepBy has no accounts, no backend database and no cloud sync:
+    </p>
+    <ul>
+      <li>Images and PDFs you capture, scan or import (copied into app-private storage so they survive permission expiry).</li>
+      <li>Text extracted from them by on-device OCR (ML Kit runs entirely on your device; images are never uploaded for recognition).</li>
+      <li>Parsed fields such as dates, amounts, order IDs, serial numbers, codes and links, plus your notes, categories and reminders.</li>
+      <li>App preferences such as theme, default return/warranty windows, retailer rules, streaks and notification settings.</li>
+    </ul>
+    <p>
+      You can delete any capture inside the app (its file and record are removed), clear
+      all app data in Android Settings, or uninstall KeepBy — each removes the
+      corresponding on-device data. Backups of the database and capture files are
+      excluded from Android cloud backup.
+    </p>
+
+    <h2>Network use</h2>
+    <ul>
+      <li><strong>Advertising and consent (Google AdMob / UMP):</strong> see below.</li>
+      <li><strong>Retailer rules:</strong> the app may optionally fetch a small public JSON file (<code>retailers.json</code> on this site) with default return/warranty windows. The request sends no personal data — only a standard conditional-request header. The app works fully offline with the bundled copy.</li>
+      <li><strong>On-device ML Kit:</strong> OCR and document scanning run on your device via Google Play Services; only the initial recognition-model download (handled by Google Play) involves the network.</li>
+    </ul>
+
+    <h2>Advertising data (Google Mobile Ads)</h2>
+    <p>
+      KeepBy is supported by ads served through Google Mobile Ads (AdMob) and the
+      Google User Messaging Platform (UMP) for consent. Before any ad request, the app
+      asks for your consent where required and only initializes the ads SDK afterwards.
+      Depending on your choices and region, Google may collect and process:
+    </p>
+    <ul>
+      <li>Advertising ID (you can reset it in Android Settings), device and app information, and approximate location derived from IP address.</li>
+      <li>Ad interactions (impressions and clicks) and diagnostics used for ad delivery, measurement, fraud prevention and security.</li>
+    </ul>
+    <p>
+      This data is processed by Google under its own privacy policy
+      (<a href="https://policies.google.com/privacy">policies.google.com/privacy</a>) and
+      the information in
+      <a href="https://support.google.com/admob/answer/1052932">How Google uses information from sites or apps that use our services</a>.
+      In the EEA/UK, you can review or change your ad-privacy choices at any time from
+      <strong>Settings → Ad privacy options</strong> inside KeepBy, or reset your advertising ID
+      in Android Settings. Personalised ads are only served subject to your consent;
+      declining consent does not affect any app functionality.
+    </p>
+
+    <h2>Permissions</h2>
+    <ul>
+      <li><strong>Internet / network state</strong> — ad requests, consent checks, and the optional retailer-rules fetch.</li>
+      <li><strong>Notifications</strong> (Android 13+) — deadline and daily-digest alerts. Optional: the app works fully without it.</li>
+    </ul>
+    <p>
+      KeepBy requests <strong>no</strong> storage, camera, location, contacts or calendar
+      permissions. Photos are picked with the Android Photo Picker, paper bills are
+      scanned by the ML Kit scanner UI, and calendar events are created in your default
+      calendar app via a system intent you confirm yourself.
+    </p>
+
+    <h2>Children</h2>
+    <p>
+      KeepBy is a general-purpose utility and is not directed at children under 13
+      (or the equivalent minimum age in your country). We do not knowingly collect
+      personal information from children.
+    </p>
+
+    <h2>Changes to this policy</h2>
+    <p>
+      If this policy changes, the updated version will be posted at this URL with a new
+      effective date. Material changes will be reflected here before they take effect.
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      Questions about privacy? Contact the developer at
+      <a href="mailto:replace-with-developer-email@example.com">replace-with-developer-email@example.com</a>.
+      <!-- TODO(developer): replace the placeholder email above with a monitored
+           inbox before linking this URL in the Play Console listing. -->
+    </p>
+  </article>
+</body>
+</html>

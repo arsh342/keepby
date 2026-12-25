@@ -1,0 +1,7 @@
+.DS_Store
+
+# Android project is not in this repo yet (site-only for now).
+# Signing material must never be committed.
+*.jks
+*.keystore
+local.properties
