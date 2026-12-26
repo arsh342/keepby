@@ -39,6 +39,15 @@ object DigestSchedule {
         zoneId: ZoneId = ZoneId.systemDefault(),
     ): Long = (nextRunEpochMs(nowEpochMs, hour, minute, zoneId) - nowEpochMs).coerceAtLeast(0L)
 
+    fun weeklyDue(now: Long, day: Int, hour: Int, minute: Int, last: String?, zone: ZoneId = ZoneId.systemDefault()): Boolean {
+        if (day !in 1..7) return false
+        val local = Instant.ofEpochMilli(now).atZone(zone)
+        val target = local.toLocalDate().with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.of(day)))
+        val scheduled = target.atTime(digestTime(hour, minute)).atZone(zone)
+        return !local.isBefore(scheduled) && local.isBefore(scheduled.plusHours(18)) &&
+            (last == null || last < target.toString())
+    }
+
     fun isDigestDue(
         nowEpochMs: Long,
         hour: Int,

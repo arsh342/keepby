@@ -59,6 +59,23 @@ zipalign -c -P 16 -v 4 app/build/outputs/apk/release/app-release.apk
 | Responsive | Phone portrait, folded cover, unfolded `>= 600dp`, dark mode | No clipping, no overlap with gesture bar/banners, floating tabs change axis and hide during keyboard input |
 | R8 Release | Run signed release AAB via Play Internal Testing | OCR, Scanner, Room 3 FTS5, DataStore, UMP, GMA Next-Gen all work minified |
 
+## Import and reminder regression checks
+
+Use synthetic files and an isolated test calendar with the debug package. Keep the Play installation and personal calendars untouched.
+
+| Scenario | Expected result |
+| --- | --- |
+| Import a return or warranty at noon on its printed final day | The deadline remains active until the end of that local day. |
+| Import a ticket with separate booking and show dates | The show date appears in review and the agenda. A date correction moves the alert cutoff and the following midnight together, including daylight-saving changes. |
+| Snooze a ticket close to its start | The action disappears if the delay would reach the start. Old actions cannot schedule a reminder for a changed event. |
+| Import empty or unreadable images | The source remains intact. KeepBy removes the failed copy. |
+| Select a folder, add 11 items and make one temporarily unreadable | Existing items stay excluded. Each check handles at most ten files. New files take priority over one retry of a failed version. |
+| Stop watching during OCR, then restart the app | No future files from that folder should be saved. Verify Android released the grant. |
+| Revoke calendar permission before a batch save | Vault entries remain saved. The calendar failure appears in Settings. Restoring access does not backfill old events. |
+| Use a calendar provider that rejects one event | Remaining eligible events still export unless calendar access is lost. Check for duplicate events manually before repeating an export. |
+
+Previously saved dates and previously exported events are unchanged. Verify a manual date correction on a pre-update entry before rollout.
+
 ## Schedule (Dec 24, 2026 – End of Apr 2027)
 
 1. **Dec 24 – Dec 31, 2026 (Foundation):** Hackathon registration. Lock `com.arsh.keepby`, host `../site/` (`app-ads.txt`, `privacy.html`, `retailers.json`). Complete Room 3 schema, `CaptureParser` + 40 real OCR fixtures, `PrivateMediaStore`, and unit tests.

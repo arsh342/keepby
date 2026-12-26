@@ -514,5 +514,13 @@
     "expectedExpiryDate": "2030-01-10",
     "locale": "en-GB",
     "capturedEpochMs": 1798070400000
+  },
+  {
+    "id": "ticket_showtime_after_booking",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Cinema ticket\nBooked 26 December 2026\nShowtime: 31 January 2027\nSeat 6B",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedExpiryDate": "2027-02-01"
   }
 ]

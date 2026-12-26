@@ -166,7 +166,7 @@ class KeepByDatabaseFtsTest {
         val initial = folder.listFiles().orEmpty().toSet()
         try {
             dao.upsertAll(listOf(item, manual))
-            val index = com.arsh.keepby.ui.capture.DuplicateIndex(listOf(item))
+            val index = com.arsh.keepby.domain.automation.DuplicateIndex(listOf(item))
             val unrecognized = com.arsh.keepby.core.model.CaptureDraft("copy", source.path, null, "application/pdf",
                 source.length(), com.arsh.keepby.core.model.IngestSource.PDF_IMPORT, "", container.captureParser.parse("", java.util.Locale.US, 0L))
             index.compareFiles(listOf(unrecognized))
@@ -204,7 +204,7 @@ class KeepByDatabaseFtsTest {
     }
 
     @Test fun duplicateWarningUsesMerchantAndOrderOrMatchingOcr() {
-        val index = com.arsh.keepby.ui.capture.DuplicateIndex(listOf(sampleEntity()))
+        val index = com.arsh.keepby.domain.automation.DuplicateIndex(listOf(sampleEntity()))
         val parser = com.arsh.keepby.domain.parser.CaptureParser(
             com.arsh.keepby.domain.parser.DateExtractor(), com.arsh.keepby.domain.parser.MoneyExtractor())
         val text = "Amazon\nReceipt #OD123456\nAmount paid USD 348.00"
@@ -216,6 +216,23 @@ class KeepByDatabaseFtsTest {
         val later = other.copy(id = "c", ocrText = text.lowercase())
         assertEquals(setOf("c"), index.warnings(listOf(other, later)).keys)
         assertTrue(index.warnings(listOf(later)).isEmpty())
+    }
+
+    @Test fun automaticCalendarOnlyWritesCategoryAndOneDayToSelectedCalendar() {
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val export = com.arsh.keepby.domain.automation.CalendarExport(context)
+        val target = com.arsh.keepby.domain.automation.CalendarExport.Target(23, "Test", "key")
+        val now = System.currentTimeMillis()
+        val item = sampleEntity().copy(expiryEpochMs = now + 86_400_000L)
+        val values = requireNotNull(export.eventValues(target, item, now))
+        org.junit.Assert.assertEquals(23L, values.getAsLong("calendar_id").toLong())
+        org.junit.Assert.assertEquals("KeepBy · Return", values.getAsString("title"))
+        org.junit.Assert.assertEquals(86_400_000L, values.getAsLong("dtend") - values.getAsLong("dtstart"))
+        org.junit.Assert.assertEquals(0L, values.getAsLong("dtstart") % 86_400_000L)
+        assertTrue(!values.toString().contains("Amazon"))
+        assertTrue(export.eventValues(target, item.copy(calendarExported = true), now) == null)
+        assertTrue(export.eventValues(target, item.copy(category = "TEMP_CODE"), now) == null)
+        assertTrue(export.eventValues(target, item.copy(expiryEpochMs = now - 172_800_000L), now) == null)
     }
 
     private fun sampleEntity(): CaptureEntity = CaptureEntity(

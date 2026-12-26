@@ -1,5 +1,7 @@
 package com.arsh.keepby.widget
 
+import com.arsh.keepby.R
+import androidx.compose.ui.res.stringResource
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
@@ -14,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.core.view.isEmpty
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -22,6 +23,8 @@ import androidx.lifecycle.lifecycleScope
 import com.arsh.keepby.KeepByApp
 import com.arsh.keepby.ui.components.*
 import com.arsh.keepby.ui.theme.KeepByTheme
+import com.arsh.keepby.ui.theme.KeepByThemeTokens
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -37,7 +40,18 @@ class WidgetSettingsActivity : ComponentActivity() {
         val initial = WidgetStyle.read(this, id, default)
         enableEdgeToEdge()
         setContent {
-            KeepByTheme {
+            val settings by (application as KeepByApp).container.prefsStore.settingsFlow.collectAsStateWithLifecycle(null)
+            val dark = when (settings?.themeMode) {
+                "dark" -> true
+                "light" -> false
+                else -> androidx.compose.foundation.isSystemInDarkTheme()
+            }
+            SideEffect {
+                val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                bars.isAppearanceLightStatusBars = !dark
+                bars.isAppearanceLightNavigationBars = !dark
+            }
+            KeepByTheme(darkTheme = dark) {
                 var saving by remember { mutableStateOf(false) }
                 WidgetEditor(initial, saving, { finish() }) { style ->
                     if (!saving) {
@@ -65,52 +79,56 @@ internal fun WidgetEditor(initial: WidgetStyle, saving: Boolean, onClose: () -> 
     var topic by rememberSaveable { mutableStateOf(initial.topic) }
     var palette by rememberSaveable { mutableStateOf(initial.palette) }
     var calendar by rememberSaveable { mutableStateOf(initial.calendar) }
-    val transparency = rememberSliderState((100 - initial.opacity).toFloat(), 19, 0f..100f)
-    val blur = rememberSliderState(initial.blur.toFloat(), 19, 0f..100f)
+    val percent = 0f..100f
+    val transparency = rememberSliderState((100 - initial.opacity).toFloat(), 19, percent)
+    val blur = rememberSliderState(initial.blur.toFloat(), 19, percent)
     val style = WidgetStyle(topic, palette, 100 - transparency.value.roundToInt(), blur.value.roundToInt(), calendar)
-    Surface(color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            PageHeading("Widget settings", leading = { BackButton(onClose, enabled = !saving) })
-            Text("Preview with sample data", style = MaterialTheme.typography.bodyMedium)
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding().padding(KeepByThemeTokens.pageMargin),
+            verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
+            PageHeading(stringResource(R.string.widget_settings), leading = { BackButton(onClose, enabled = !saving) })
+            Text(stringResource(R.string.sample_preview), style = MaterialTheme.typography.bodyMedium)
             val sample = when (style.topic) {
-                Topic.WEEK -> WidgetContent("Next 7 days", "3 due", listOf(1, 0, 1, 0, 0, 1, 0))
-                Topic.TODAY -> WidgetContent("Today", "1 due", listOf(1, 0, 0, 0, 0, 0, 0))
-                Topic.PAYMENTS -> WidgetContent("Bills & renewals · 7 days", "2 payments", listOf(0, 1, 0, 0, 1, 0, 0))
+                Topic.WEEK -> WidgetContent(stringResource(R.string.week_name), stringResource(R.string.week_sample), listOf(1, 0, 1, 0, 0, 1, 0))
+                Topic.TODAY -> WidgetContent(stringResource(R.string.today), stringResource(R.string.today_sample), listOf(1, 0, 0, 0, 0, 0, 0))
+                Topic.PAYMENTS -> WidgetContent(stringResource(R.string.payment_week), stringResource(R.string.payments_sample), listOf(0, 1, 0, 0, 1, 0, 0))
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val width = maxWidth.value.roundToInt()
-                val height = if (style.calendar) 148 else 86
+                val height = if (style.calendar) 184 else 90
                 AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxWidth().height(height.dp),
                     update = { frame ->
                         val views = WeekWidget.views(frame.context, sample, style, width, height)
-                        if (frame.isEmpty()) frame.addView(views.apply(frame.context, frame))
-                        else views.reapply(frame.context, frame.getChildAt(0))
+                        // RemoteViews can only reapply actions to the same layout.
+                        if (frame.tag != views.layoutId) {
+                            frame.removeAllViews()
+                            frame.addView(views.apply(frame.context, frame))
+                            frame.tag = views.layoutId
+                        } else {
+                            views.reapply(frame.context, frame.getChildAt(0))
+                        }
                     })
             }
-            Text("Show", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.show_layout), style = MaterialTheme.typography.titleSmall)
             KeepBySegments(Topic.entries.map { it to when (it) {
-                Topic.WEEK -> "Week"
-                else -> it.label
+                Topic.WEEK -> stringResource(R.string.week_short)
+                else -> stringResource(it.labelRes)
             } }, style.topic, { topic = it })
-            KeepBySegments(listOf(false to "Compact", true to "Week strip"), style.calendar,
+            KeepBySegments(listOf(false to stringResource(R.string.compact), true to stringResource(R.string.week_strip)), style.calendar,
                 { calendar = it })
-            if (style.calendar) Text("Resize to at least 4 × 2 cells to see the week on your home screen.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Background", style = MaterialTheme.typography.titleSmall)
-            KeepBySegments(Palette.entries.map { it to it.label }, style.palette, { palette = it })
+            Text(stringResource(R.string.background), style = MaterialTheme.typography.titleSmall)
+            KeepBySegments(Palette.entries.map { it to stringResource(it.labelRes) }, style.palette, { palette = it })
             Surface(shape = MaterialTheme.shapes.large) {
-                Column(Modifier.padding(18.dp)) {
-                    Text("Transparency  ·  ${100 - style.opacity}%")
-                    Slider(state = transparency, onValueChange = { transparency.value = it })
-                    Text("Highlight blur  ·  ${style.blur}%")
-                    Slider(state = blur, onValueChange = { blur.value = it })
-                    Text("Softens the glow on the card. Your wallpaper stays sharp.",
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Text(stringResource(R.string.transparency) + "  ·  ${100 - style.opacity}%")
+                    KeepBySlider(stringResource(R.string.transparency), transparency, percent, enabled = !saving)
+                    Text(stringResource(R.string.blur) + "  ·  ${style.blur}%")
+                    KeepBySlider(stringResource(R.string.blur), blur, percent, enabled = !saving)
                 }
             }
-            KeepByButton({ onSave(style) }, Modifier.fillMaxWidth(), enabled = !saving) { Text("Save widget") }
+            KeepByButton({ onSave(style) }, Modifier.fillMaxWidth(), enabled = !saving) { Text(stringResource(R.string.save_widget)) }
         }
+        SystemBarFades(Modifier.fillMaxSize())
     }
 }
 
@@ -124,20 +142,18 @@ internal fun WidgetControls(context: Context) {
     }
     val manager = AppWidgetManager.getInstance(context)
     if (android.os.Build.VERSION.SDK_INT >= 26 && manager.isRequestPinAppWidgetSupported) {
-        KeepBySegments(Topic.entries.map { it to it.label }, topic, { topic = it })
+        KeepBySegments(Topic.entries.map { it to stringResource(it.labelRes) }, topic, { topic = it })
         Spacer(Modifier.height(8.dp))
         KeepBySecondaryButton({ manager.requestPinAppWidget(topic.component(context), null, null) },
-            Modifier.fillMaxWidth()) { Text("Add widget") }
+            Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_widget)) }
     } else {
-        Text("Hold your home screen and choose Widgets → KeepBy.")
+        Text(stringResource(R.string.widget_help))
     }
-    Text("Hold a widget and choose Edit or Settings to customize it.",
-        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     widgets.entries.forEachIndexed { index, (id, default) ->
-        val label = WidgetStyle.read(context, id, default).topic.label
+        val label = stringResource(WidgetStyle.read(context, id, default).topic.labelRes)
         TextButton(onClick = {
             context.startActivity(Intent(context, WidgetSettingsActivity::class.java)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
-        }) { Text("Edit widget ${index + 1} · $label") }
+        }) { Text(stringResource(R.string.edit_widget, index + 1, label)) }
     }
 }

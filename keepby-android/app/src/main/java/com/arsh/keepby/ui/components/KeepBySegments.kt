@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.components
 
+import com.arsh.keepby.ui.theme.KeepByThemeTokens
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -71,7 +72,7 @@ internal fun <T> KeepBySegments(
                             val source = remember(value) { MutableInteractionSource() }
                             val active = selected == value
                             Box(
-                                Modifier.weight(1f).heightIn(min = 48.dp)
+                                Modifier.weight(1f).heightIn(min = KeepByThemeTokens.touchTarget)
                                     .pressFeedback(source).clip(CircleShape)
                                     .selectable(active, interactionSource = source, role = Role.RadioButton) {
                                         if (!active) {

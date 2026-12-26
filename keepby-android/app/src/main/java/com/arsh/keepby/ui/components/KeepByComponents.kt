@@ -1,5 +1,7 @@
 package com.arsh.keepby.ui.components
 
+import com.arsh.keepby.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.union
@@ -31,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -114,7 +115,7 @@ fun CategoryTag(category: CaptureCategory, modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(999.dp),
     ) {
         Text(
-            text = category.displayLabel,
+            text = stringResource(category.labelRes),
             style = MaterialTheme.typography.labelSmall,
             color = colors.content,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -132,7 +133,8 @@ fun CountdownPill(
 ) {
     val s = KeepByThemeTokens.semantics
     val urgency = Formatters.urgencyLevel(expiryEpochMs, nowEpochMs, category, status)
-    val label = Formatters.formatCountdown(expiryEpochMs, nowEpochMs, category, status)
+    val label = Formatters.formatCountdown(expiryEpochMs, nowEpochMs, category, status,
+        resources = androidx.compose.ui.platform.LocalResources.current)
     val pair = when (urgency) {
         UrgencyLevel.EXPIRED, UrgencyLevel.URGENT -> s.urgent
         UrgencyLevel.SOON -> s.soon
@@ -249,7 +251,7 @@ fun TriageSwipeCard(
         null -> null
     }
     val overlayLabel = when (activeDir) {
-        TriageSwipeDirection.LEFT_DELETE -> if (entity.fileSizeBytes == 0L) "Delete" else "Delete & free ${Formatters.formatBytes(entity.fileSizeBytes)}"
+        TriageSwipeDirection.LEFT_DELETE -> if (entity.fileSizeBytes == 0L) stringResource(R.string.delete_item) else "Delete & free ${Formatters.formatBytes(entity.fileSizeBytes)}"
         TriageSwipeDirection.RIGHT_SNOOZE -> "Snooze +7d"
         TriageSwipeDirection.UP_WARRANTY -> "Protect Warranty"
         null -> null
@@ -414,7 +416,7 @@ fun ActionChipRow(
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = KeepByThemeTokens.touchTarget)
                     .clip(RoundedCornerShape(999.dp))
                     .pressFeedback(source)
                     .clickable(interactionSource = source, indication = androidx.compose.foundation.LocalIndication.current) {
@@ -479,7 +481,7 @@ fun EmptyStateView(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (primaryLabel != null && onPrimaryClick != null) {
-            androidx.compose.material3.TextButton(onClick = onPrimaryClick, modifier = Modifier.heightIn(min = 48.dp)) {
+            androidx.compose.material3.TextButton(onClick = onPrimaryClick, modifier = Modifier.heightIn(min = KeepByThemeTokens.touchTarget)) {
                 Text(primaryLabel, color = KeepByThemeTokens.link)
             }
         }
@@ -527,7 +529,7 @@ fun RewardedUnlockDialog(
     onWatchVideo: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    KeepByDialog(
         onDismissRequest = onDismiss,
         title = { Text(placement.title) },
         text = {
@@ -535,7 +537,7 @@ fun RewardedUnlockDialog(
                 Text(placement.description, style = MaterialTheme.typography.bodyLarge)
                 if (!adReady) {
                     Text(
-                        text = "No rewarded video is ready yet. Check your connection or try again shortly.",
+                        text = "No video available. Try again shortly.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -544,12 +546,12 @@ fun RewardedUnlockDialog(
         },
         confirmButton = {
             KeepByButton(onClick = onWatchVideo, enabled = adReady) {
-                Text("Watch video")
+                Text(stringResource(R.string.watch_video))
             }
         },
         dismissButton = {
             KeepBySecondaryButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         },
     )

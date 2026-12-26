@@ -3,7 +3,7 @@ package com.arsh.keepby.ui
 import com.arsh.keepby.core.model.*
 import com.arsh.keepby.domain.reminder.DeadlinePolicy
 import com.arsh.keepby.ui.capture.ManualEntry
-import com.arsh.keepby.ui.home.agendaFor
+import com.arsh.keepby.domain.reminder.agendaFor
 import com.arsh.keepby.ui.vault.VaultUiState
 import org.junit.Assert.*
 import org.junit.Test

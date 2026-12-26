@@ -26,6 +26,7 @@ class PdfRasterizer(@Suppress("UnusedPrivateProperty") private val context: Cont
                                 val w = (page.width * scale).toInt().coerceAtLeast(1)
                                 val h = (page.height * scale).toInt().coerceAtLeast(1)
                                 val bmp = createBitmap(w, h)
+                                bmp.eraseColor(android.graphics.Color.WHITE)
                                 page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                                 add(bmp)
                             }

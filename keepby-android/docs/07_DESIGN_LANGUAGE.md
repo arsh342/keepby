@@ -98,7 +98,7 @@ countdown timers, dates, monetary values, and MB reclaimed counters.
 
 ## 5. Iconography System
 
-Two sources, no icon font, no `material-icons-extended`:
+Three sources, no icon font, no `material-icons-extended`:
 
 1. **One UI Icons library** (`io.github.oneuiproject:icons:1.1.0`, MIT;
    `dev.oneuiproject.oneui.R as OneUiR`) — 24dp vector glyphs.
@@ -107,10 +107,9 @@ Two sources, no icon font, no `material-icons-extended`:
    unselected state). Always pass an explicit Compose `tint`; library paints
    are placeholders. Used for: navbar/rail glyphs, FAB (`ic_oui_camera`),
    search field (`ic_oui_search`).
-2. **Local vendored outlines** for glyphs the library lacks, following the
+2. **Local vector pairs and outlines** for glyphs the library lacks, following the
    Pods pattern: 24dp vector XML in `res/drawable/`, transparent fill, 1.5
-   stroke, round cap/join, upstream credited in an XML comment
-   (`ic_tab_list_outline.xml` for the unselected Cleanup tab).
+   stroke, round cap/join, an open doorway for Home and a tilted broom for Cleanup.
 3. **Custom `ImageVector`s** in `ui/theme/KeepByIcons.kt` for KeepBy-specific
    actions (scan, snooze, export, warranty shield, ticket/tag fallbacks).
 
@@ -122,8 +121,8 @@ Navbar glyph pairing:
 
 | Tab | Selected (filled) | Unselected (outline) |
 |---|---|---|
-| Home | `ic_oui_home` | `ic_oui_home_outline` |
-| Cleanup | `ic_oui_list` | local `ic_tab_list_outline` |
+| Home | `ic_oui_home` | `ic_tab_home_outline` |
+| Cleanup | `ic_tab_cleanup` | `ic_tab_cleanup_outline` |
 | Vault | `ic_oui_lock` | `ic_oui_lock_outline` |
 | Settings | `ic_oui_settings` | `ic_oui_settings_outline` |
 
@@ -131,7 +130,7 @@ Navbar glyph pairing:
 
 | Width Class | Navigation Chrome | Layout Pattern |
 |---|---|---|
-| Compact (`< 600dp`, phones, folded) | Samsung One UI floating capsule navbar (4 destinations: `Home`, `Cleanup`, `Vault`, `Settings`) + circular add action on populated Vault lists | Single pane vertical list |
+| Compact (`< 600dp`, phones, folded) | Samsung One UI floating capsule navbar (4 destinations: `Home`, `Cleanup`, `Vault`, `Settings`) + circular add action on Home and Vault | Single pane vertical list |
 | Medium / Expanded (`>= 600dp`, unfolded foldables, tablets) | Vertical floating capsule in the bottom trailing corner when height is at least 360dp | Centered empty states. Populated lists can show detail alongside the list. |
 
 Edge-to-edge enabled (`enableEdgeToEdge()`); the floating pill is a true
@@ -165,7 +164,8 @@ space, so no tinted strip sits behind it. Lists reserve 152dp bottom padding
   tint `onSurface` in both states; label `labelMedium` with tracking
   overridden to 0, weight Medium selected / Normal unselected, one line.
 - **FAB:** circle, primary container, 24dp add icon, floats above the
-  pill on populated Vault lists outside search.
+  pill on Home and Vault, including empty states. Open the shared add sheet with Quick add, Scan a receipt, Choose photos and Import a PDF. Hide while typing or viewing split detail.
+- Use 12dp gaps between Home cards. Keep the week panel inset 16dp on all sides. Tall week widgets switch to a month grid at 408dp of available height and 260dp of width after font scaling.
 
 ## 7. Core Component Specifications
 
@@ -271,7 +271,7 @@ capture-review editor cards.
 | Colour/type/shape tokens | `ui/theme/Theme.kt` |
 | Custom action glyphs | `ui/theme/KeepByIcons.kt` |
 | One UI glyphs (library) | `io.github.oneuiproject:icons` (`OneUiR.drawable.ic_oui_*`) |
-| Local outline glyph | `res/drawable/ic_tab_list_outline.xml` |
+| Local tab glyphs | `res/drawable/ic_tab_*.xml` |
 | Floating pill navbar + FAB overlay | `ui/navigation/FloatingTabs.kt` and `ui/navigation/KeepByNavHost.kt` |
 | Shared components | `ui/components/KeepByComponents.kt`, `CaptureCard.kt` |
 | Reference implementations | Pods `docs/ONE_UI_DESIGN_LANGUAGE.md`; GameVault `docs/design/DESIGN_LANGUAGE.md` §9 |
@@ -279,3 +279,9 @@ capture-review editor cards.
 ### Home screen widgets
 
 Next 7 days, Today and Payments use the Home card gradient by default. Let users change the topic, compact or weekly layout, palette, transparency and highlight blur per widget. Blur applies to the card artwork. Week markers disappear in compact spaces or when App Lock is enabled. Settings provides editing when the launcher lacks a reconfigure action.
+
+## Shared controls and responsive widgets
+
+Use the same top-left PageHeading, 12 dp page margins and section gaps, 48 dp minimum controls, themed cards and SwitchRow for grouped settings. The whole row toggles with one accessible switch and haptic feedback. Use a 40 × 22 dp solid gray or primary blue track with an 18 dp white thumb, 2 dp inset and 150 ms slide. Use an 18 dp rounded slider track and a 24 dp thumb with a 2 dp primary ring. Keep a 48 dp minimum touch target and give haptic feedback at the endpoints. Keep the same type hierarchy across the editor and app. Widgets use a capsule with a radius of half the short edge for a single row (up to 100 dp tall) or column (up to 110 dp wide). Align the center of the 48 dp add button with the center of the rounded end. Use inline weekdays and dates in columns. Larger cards use a 32 dp corner radius. Narrow cards show a date strip and Calendar shortcut, expanding into a daily list as height grows. Widgets use launcher-provided sizes, then fall back to orientation-specific bounds. Show the week, shortcuts, counts and agenda only as space allows at the current font scale. Clear all data and actions when locked.
+
+References include [Apple layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Compose design systems](https://developer.android.com/develop/ui/compose/designsystems), [Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3) and [responsive widgets](https://developer.android.com/develop/ui/views/appwidgets/layouts).

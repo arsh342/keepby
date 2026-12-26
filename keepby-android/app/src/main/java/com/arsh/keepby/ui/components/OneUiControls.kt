@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.components
 
+import com.arsh.keepby.ui.theme.KeepByThemeTokens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,7 +44,7 @@ internal fun KeepByButton(
             haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
             onClick()
         },
-        modifier = modifier.heightIn(min = 48.dp).pressFeedback(source),
+        modifier = modifier.heightIn(min = KeepByThemeTokens.touchTarget).pressFeedback(source),
         interactionSource = source,
         enabled = enabled,
         colors = colors,
@@ -85,7 +86,7 @@ internal fun KeepByField(
         singleLine = singleLine,
         minLines = minLines,
         keyboardOptions = keyboardOptions,
-        shape = MaterialTheme.shapes.medium,
+        shape = if (singleLine) CircleShape else MaterialTheme.shapes.large,
         colors = OutlinedTextFieldDefaults.colors(
             unfocusedBorderColor = palette.outlineVariant.copy(alpha = .65f),
             focusedBorderColor = palette.primary,
@@ -110,7 +111,7 @@ internal fun ImportOption(
             onClick()
         },
         modifier = Modifier.fillMaxWidth().pressFeedback(source),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         interactionSource = source,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

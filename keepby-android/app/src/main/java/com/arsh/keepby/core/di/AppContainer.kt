@@ -60,11 +60,14 @@ class AppContainer(context: Context, databaseName: String = KeepByDatabase.DB_NA
         moneyExtractor = MoneyExtractor(),
     )
 
-    val repository = CaptureRepository(
+    internal val automation = com.arsh.keepby.domain.automation.Automation(this)
+
+    val repository: CaptureRepository = CaptureRepository(
         database = database,
         mediaStore = mediaStore,
         prefsStore = prefsStore,
         retailerRulesRemote = retailerRulesRemote,
+        onCreated = automation::export,
         onDeadlineChanged = { alertScheduler.triggerImmediateSweep() },
         clock = clock,
     )

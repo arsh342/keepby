@@ -17,12 +17,14 @@ internal fun LazyListScope.captureRows(
     onClick: (String) -> Unit,
     banner: (@Composable () -> Unit)?,
     keyPrefix: String = "",
+    sideTabs: Boolean = false,
 ) {
     fun rows(records: List<CaptureSummary>) {
         items(records, key = { keyPrefix + it.id }) { record ->
             Box(Modifier.animateItem().padding(horizontal = KeepByThemeTokens.pageMargin)) {
                 CaptureCard(
                     item = record,
+                    inlineCountdown = sideTabs,
                     nowEpochMs = nowEpochMs,
                     selected = record.id == selectedId,
                     onClick = { onClick(record.id) },

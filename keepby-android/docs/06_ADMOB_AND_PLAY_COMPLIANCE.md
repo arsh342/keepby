@@ -47,7 +47,8 @@ Run `./gradlew :app:checkReleaseAds` before packaging. Release builds validate t
 ## Google Play Policy & February 2027 Enforcement Checklist
 
 - [ ] `targetSdk = 36` (Android 16; required since Aug 31, 2026) and `compileSdk = 37`.
-- [ ] Zero forbidden permissions in merged release manifest (`READ_MEDIA_IMAGES`, `USE_EXACT_ALARM`, `READ_CALENDAR`, `WRITE_CALENDAR`, `CAMERA`, `ACCESS_FINE_LOCATION`, `READ_CONTACTS`, `READ_CALL_LOG`).
+- [ ] Check calendar permission rationale and privacy disclosures. Deny both calendar permissions and verify manual export. Test opt-in with an isolated calendar and verify category and date only.
+- [ ] Zero forbidden permissions in merged release manifest (`READ_MEDIA_IMAGES`, `USE_EXACT_ALARM`, `CAMERA`, `ACCESS_FINE_LOCATION`, `READ_CONTACTS`, `READ_CALL_LOG`).
 - [ ] Inspect merged release manifest for transitive permissions added by GMA Next-Gen `1.7.0` (`READ_PHONE_STATE`, `ACCESS_COARSE_LOCATION`, `READ_BASIC_PHONE_STATE`, `WAKE_LOCK`) and match Play Console **Data Safety** disclosures accurately.
 - [ ] **16 KB page size check (enforced Feb 1, 2027):** Open release APK/AAB in Android Studio `Build -> Analyze APK -> lib/` and check alignment column (especially `libdatastore_shared_counter.so` from DataStore). Run `bundletool` / `zipalign -c -P 16 -v 4` before upload.
 - [ ] **DEX optimization / memory budgets (Feb 2027):** Release build has `isMinifyEnabled = true` and `isShrinkResources = true`.
@@ -57,3 +58,22 @@ Run `./gradlew :app:checkReleaseAds` before packaging. Release builds validate t
 ### Debug payment diagnostics
 
 When the SDK provides a paid event for a test ad, debug builds log its format, value in micros, currency and precision under `KeepByAds`. These callbacks do not measure production revenue. The diagnostic adds no backend or persistent storage. Use AdMob reports for live revenue.
+
+## Placement evaluation
+
+The release still uses the original four formats. Settings → Local diagnostics is opt-in. Toggle it off to delete its records. No report is sent to the developer. Debug events are test data. For publisher-wide performance use AdMob reporting and Play Console retention reports. Home and Vault currently share a banner unit ID. Separate unit IDs would be needed for placement-level comparisons in standard AdMob ad unit reports.
+
+- The device report records SDK impressions, reward grants and estimated paid callbacks by placement. Amounts are summed in micros per currency. Grant rate uses earned rewards divided by impressions, without credit for loads or failed shows. Partial windows and late callbacks can distort estimates.
+- Compare the fraction of active days followed by another visit exactly one or seven local dates later. Exclude dates whose follow-up window is still open. These are observations on one installation. They do not measure a causal effect or retention across a cohort.
+- Keep a baseline for the current formats first. Compare return visits, crashes, and report quality before attempting a randomized, consent-aware experiment. Use sample ads in development. Never use staff ad clicks or artificial traffic to measure results.
+
+### Additional formats under evaluation
+
+The Android tests use placeholders only. Neither candidate makes SDK requests or ships in the app.
+
+| Candidate | Trial | Decision |
+| --- | --- | --- |
+| Native | Substitute a clearly labeled sample in the existing long Vault list slot. Confirm filtering and search remove the placement. | Hold until there is a baseline. Before SDK testing, provide AdChoices space, asset attribution, safe scrolling and media lifecycle handling. Replace the banner in the trial arm. |
+| Rewarded interstitial | After completed cleanup, offer an optional streak recovery with a visible Skip control. The skip test must leave cleanup complete. | Hold. The existing interstitial and voluntary recovery overlap here. Never stack them. Validate actual reward callbacks, intro, declining, failures, consent and cooldown with test inventory before considering release. |
+
+References include [paid callbacks](https://developers.google.com/admob/android/next-gen/impression-level-ad-revenue) and [rewarded interstitial guidance](https://developers.google.com/admob/android/rewarded-interstitial).

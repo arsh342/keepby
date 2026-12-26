@@ -1,6 +1,7 @@
 package com.arsh.keepby.ui
 
 import com.arsh.keepby.core.model.*
+import com.arsh.keepby.domain.automation.canAutomate
 import com.arsh.keepby.domain.parser.CaptureParser
 import com.arsh.keepby.domain.parser.DateExtractor
 import com.arsh.keepby.domain.parser.MoneyExtractor
@@ -22,6 +23,36 @@ class CalendarImportTest {
     private fun draft(text: String): CaptureDraft {
         val parsed = parser.parse(text, Locale.UK, end(jan.minusDays(10)), zoneId = zone)
         return CaptureDraft("id", "path", null, "image/png", 100L, IngestSource.PHOTO_PICKER, text, parsed)
+    }
+
+    @Test fun printedDatesRemainActiveForTheEntireDay() {
+        val noon = jan.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        for (text in listOf("Receipt\nReturn by 31 January 2027", "Warranty expires 31 January 2027")) {
+            val item = draft(text).parsed
+            assertEquals(end(jan), item.expiryEpochMs)
+            assertTrue(item.canAutomate(noon))
+        }
+    }
+
+    @Test fun editedTicketMovesBothTimesAcrossDst() {
+        val local = ZoneId.of("America/Los_Angeles")
+        for (date in listOf(LocalDate.of(2027, 3, 14), LocalDate.of(2027, 11, 7))) {
+            val dates = DeadlinePolicy.importDates(date, CaptureCategory.EVENT_TICKET, local)
+            assertEquals(date.atStartOfDay(local).toInstant().toEpochMilli(), dates.eventStart)
+            assertEquals(date.plusDays(1).atStartOfDay(local).toInstant().toEpochMilli(), dates.expiry)
+        }
+    }
+
+    @Test fun onlySupportedFutureDeadlinesAreAutomatic() {
+        val now = end(jan.minusDays(10))
+        val receipt = draft("Order total INR 399\nReturn by 31 January 2027").parsed
+        assertTrue(receipt.canAutomate(now))
+        assertFalse(receipt.canAutomate(end(jan)))
+        assertFalse(receipt.copy(warnings = listOf("check")).canAutomate(now))
+        assertTrue(draft("City Power\nElectricity bill\nDue date: 18/02/2027").parsed.canAutomate(now))
+        assertFalse(draft("Order total INR 399\nDate 31 January 2027").parsed.canAutomate(now))
+        assertFalse(draft("OTP 334455\n31 January 2027").parsed.canAutomate(now))
+        assertFalse(draft("Electricity bill\nNo date").parsed.canAutomate(now))
     }
 
     @Test fun recapSeparatesCurrenciesSkipsUndatedAndCountsRepeatsAcrossMonthEnds() {

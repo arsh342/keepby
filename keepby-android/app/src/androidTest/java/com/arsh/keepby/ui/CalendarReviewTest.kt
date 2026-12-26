@@ -12,7 +12,7 @@ import com.arsh.keepby.domain.reminder.RepeatSchedule
 import com.arsh.keepby.domain.reminder.RepeatUnit
 import com.arsh.keepby.ui.capture.*
 import com.arsh.keepby.ui.home.CalendarScreen
-import com.arsh.keepby.ui.home.agendaFor
+import com.arsh.keepby.domain.reminder.agendaFor
 import com.arsh.keepby.ui.theme.KeepByTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

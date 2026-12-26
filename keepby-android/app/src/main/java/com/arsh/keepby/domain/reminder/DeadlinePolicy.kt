@@ -26,6 +26,20 @@ object DeadlinePolicy {
         if (eventTime != null) date.atTime(eventTime).atZone(zone).toInstant().toEpochMilli()
         else date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1
 
+    data class ImportDates(val expiry: Long, val eventStart: Long? = null)
+
+    // Tickets remain available until the next local midnight, even on 23/25-hour days.
+    fun importDates(date: java.time.LocalDate, category: CaptureCategory, zone: ZoneId = ZoneId.systemDefault()): ImportDates {
+        if (category != CaptureCategory.EVENT_TICKET) return ImportDates(manualDeadline(date, null, zone))
+        return ImportDates(
+            date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
+            date.atStartOfDay(zone).toInstant().toEpochMilli(),
+        )
+    }
+
+    fun pickedImportDates(pickerMs: Long, category: CaptureCategory) =
+        importDates(Instant.ofEpochMilli(pickerMs).atZone(ZoneOffset.UTC).toLocalDate(), category)
+
     private fun convertDay(ms: Long, from: ZoneId, to: ZoneId) =
         Instant.ofEpochMilli(ms).atZone(from).toLocalDate().atStartOfDay(to).toInstant().toEpochMilli()
 
@@ -41,11 +55,15 @@ object DeadlinePolicy {
         }
     }
 
-    fun stage(category: CaptureCategory, expiry: Long, start: Long?, now: Long): Int {
+    // An imported ticket stays available after its start, but pre-event alerts must stop.
+    fun alertDeadline(expiry: Long?, eventStart: Long?): Long? =
+        expiry?.let { minOf(it, eventStart ?: it) }
+
+    fun stage(category: CaptureCategory, expiry: Long, start: Long?, now: Long, warrantyLead: Int = 14): Int {
         val remaining = expiry - now
         if (remaining <= 0) return 0
         return when (category) {
-            CaptureCategory.WARRANTY -> if (remaining <= 14 * DAY) AlertScheduler.STAGE_WARRANTY_14D else 0
+            CaptureCategory.WARRANTY -> if (remaining <= warrantyLead * DAY) AlertScheduler.STAGE_WARRANTY else 0
             CaptureCategory.EVENT_TICKET ->
                 if (start != null && start - now in 1L..DAY) AlertScheduler.STAGE_EVENT_24H else 0
             CaptureCategory.BILL, CaptureCategory.SUBSCRIPTION, CaptureCategory.COUPON,

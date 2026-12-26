@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.detail
 
+import com.arsh.keepby.ui.components.KeepByDateDialog
 import com.arsh.keepby.ui.components.screenEdges
 import com.arsh.keepby.domain.reminder.DeadlinePolicy
 import androidx.compose.foundation.clickable
@@ -14,18 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import com.arsh.keepby.ui.components.KeepByButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import com.arsh.keepby.ui.components.KeepBySecondaryButton
 import com.arsh.keepby.ui.components.KeepByField
@@ -86,13 +82,11 @@ fun DetailScreen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showOcrText by remember { mutableStateOf(false) }
-    val s = KeepByThemeTokens.semantics
 
     if (state.isLoaded && entity == null) {
         EmptyStateView(
-            title = "Item removed",
-            body = "This item is no longer in your Vault.",
-            primaryLabel = if (showBackButton) "Back" else null,
+            title = stringResource(R.string.removed),
+            primaryLabel = if (showBackButton) stringResource(R.string.cd_back) else null,
             onPrimaryClick = if (showBackButton) onBack else null,
             modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).safeDrawingPadding(),
         )
@@ -103,6 +97,7 @@ fun DetailScreen(
     var title by rememberSaveable(entity.id) { mutableStateOf(entity.title) }
     var notes by rememberSaveable(entity.id) { mutableStateOf(entity.notes.orEmpty()) }
     var expiryMs by rememberSaveable(entity.id, entity.expiryEpochMs) { mutableStateOf(entity.expiryEpochMs) }
+    var eventStart by rememberSaveable(entity.id, entity.eventStartEpochMs) { mutableStateOf(entity.eventStartEpochMs) }
     val manual = entity.ingestSource == com.arsh.keepby.core.model.IngestSource.MANUAL.name
     val category = runCatching { CaptureCategory.valueOf(entity.category) }.getOrDefault(CaptureCategory.RETURN_REFUND)
     var options by rememberSaveable(entity.id, entity.expiryEpochMs) {
@@ -111,8 +106,6 @@ fun DetailScreen(
     var couponCode by rememberSaveable(entity.id) { mutableStateOf(entity.codeValue.orEmpty()) }
     val status = runCatching { CaptureStatus.valueOf(entity.status) }.getOrDefault(CaptureStatus.ACTIVE)
 
-    // Pods-style sub-page header: title scrolls with the content; only the
-    // back/delete pills float (inserted after the scroll column below).
     val edges = screenEdges()
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -123,8 +116,10 @@ fun DetailScreen(
                 .padding(horizontal = KeepByThemeTokens.pageMargin, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Spacer(Modifier.height(40.dp))
-            PageHeading("Details")
+            PageHeading(
+                title = stringResource(R.string.details),
+                leading = if (showBackButton) ({ BackButton(onBack) }) else null,
+            )
             if (!manual) ThumbnailImage(
                 path = entity.mediaPath.takeIf { entity.mimeType.startsWith("image/") } ?: entity.thumbnailPath,
                 category = category,
@@ -154,7 +149,7 @@ fun DetailScreen(
                 if (category == CaptureCategory.EVENT_TICKET || entity.eventStartEpochMs != null) {
                     add(
                         ActionChipItem(
-                            label = if (entity.calendarExported) "In Calendar" else "Calendar",
+                            label = if (entity.calendarExported) "In Calendar" else stringResource(R.string.widget_calendar),
                             icon = KeepByIcons.CalendarAdd,
                             onClick = { onAddToCalendar(entity) },
                         ),
@@ -163,7 +158,7 @@ fun DetailScreen(
                 if (!entity.codeValue.isNullOrBlank()) {
                     add(
                         ActionChipItem(
-                            label = "Copy code",
+                            label = stringResource(R.string.copy_code),
                             icon = KeepByIcons.CopyCode,
                             onClick = { onCopyCode(entity.codeValue) },
                         ),
@@ -171,7 +166,7 @@ fun DetailScreen(
                 } else if (!entity.detectedUrl.isNullOrBlank()) {
                     add(
                         ActionChipItem(
-                            label = "Open link",
+                            label = stringResource(R.string.open_link),
                             icon = KeepByIcons.OpenInNew,
                             onClick = { onOpenUrl(entity.detectedUrl) },
                         ),
@@ -179,7 +174,7 @@ fun DetailScreen(
                 }
                 if (!category.customAlert) add(
                     ActionChipItem(
-                        label = "Claim PDF",
+                        label = stringResource(R.string.claim_pdf),
                         icon = KeepByIcons.ExportPdf,
                         showRewardedIcon = true,
                         onClick = onExportPdfClick,
@@ -191,7 +186,7 @@ fun DetailScreen(
             KeepByField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Title") },
+                label = { Text(stringResource(R.string.title_field)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -204,7 +199,7 @@ fun DetailScreen(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (!manual) MetaRow("Vendor", entity.vendor ?: "Unknown")
+                    if (!manual) MetaRow(stringResource(R.string.vendor), entity.vendor ?: "Unknown")
                     if (!manual) MetaRow(
                         "Amount",
                         if (entity.amountMinor != null && entity.currencyCode != null) {
@@ -215,7 +210,7 @@ fun DetailScreen(
                     if (!manual) MetaRow("Serial / IMEI", entity.serialOrImei ?: "—")
                     if (!manual || entity.codeValue != null) MetaRow("Code / PNR", entity.codeValue ?: "—")
                     if (!manual) MetaRow("File size", Formatters.formatBytes(entity.fileSizeBytes))
-                    MetaRow("Deadline", expiryMs?.let {
+                    MetaRow(stringResource(R.string.deadline), (eventStart ?: expiryMs)?.let {
                         if (manual && category == CaptureCategory.EVENT_TICKET) {
                             java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
                                 .format(java.util.Date(it))
@@ -228,16 +223,16 @@ fun DetailScreen(
                 onClick = { showDatePicker = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = KeepByThemeTokens.touchTarget),
             ) {
-                Text("Adjust deadline date")
+                Text(stringResource(R.string.adjust_date))
             }
 
             if (category.customAlert) {
                 Surface(shape = MaterialTheme.shapes.large) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
                         if (category == CaptureCategory.COUPON) {
-                            KeepByField(couponCode, { couponCode = it }, { Text("Coupon code") }, Modifier.fillMaxWidth(), singleLine = true)
+                            KeepByField(couponCode, { couponCode = it }, { Text(stringResource(R.string.coupon_code)) }, Modifier.fillMaxWidth(), singleLine = true)
                         }
                         ScheduleFields(category, options) { options = it }
                     }
@@ -247,17 +242,17 @@ fun DetailScreen(
                     onClick = onPromoteWarranty,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp),
+                        .heightIn(min = KeepByThemeTokens.touchTarget),
                 ) {
                     Icon(KeepByIcons.ShieldWarranty, contentDescription = null)
-                    Text("  Move to warranties")
+                    Text("  " + stringResource(R.string.move_warranty))
                 }
             }
 
             KeepByField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Notes") },
+                label = { Text(stringResource(R.string.notes)) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -272,24 +267,36 @@ fun DetailScreen(
                             title = title.trim().ifBlank { entity.title },
                             notes = notes.trim().ifBlank { null },
                             expiryEpochMs = expiryMs,
-                            eventStartEpochMs = if (manual && category == CaptureCategory.EVENT_TICKET) expiryMs else entity.eventStartEpochMs,
+                            eventStartEpochMs = eventStart,
                         ),
                     )
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = KeepByThemeTokens.touchTarget),
             ) {
-                Text("Save changes")
+                Text(stringResource(R.string.save_changes))
+            }
+
+            KeepBySecondaryButton(
+                onClick = { showDeleteDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ),
+            ) {
+                Icon(KeepByIcons.DeleteSweep, contentDescription = null)
+                Text(stringResource(R.string.delete_item), Modifier.padding(start = 8.dp))
             }
 
             // Expandable raw OCR text
             if (!manual) Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.medium)
+                    .clip(MaterialTheme.shapes.large)
                     .clickable { showOcrText = !showOcrText },
-                shape = MaterialTheme.shapes.medium,
+                shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
@@ -310,70 +317,40 @@ fun DetailScreen(
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
-
-
-        if (showBackButton) {
-            BackButton(onBack, modifier = Modifier.align(Alignment.TopStart)
-                .padding(start = KeepByThemeTokens.pageMargin, top = edges.calculateTopPadding() + 8.dp))
-        }
-
-        Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(end = 12.dp, top = edges.calculateTopPadding() + 8.dp),
-        ) {
-            IconButton(onClick = { showDeleteDialog = true }, modifier = Modifier.size(48.dp)) {
-                Icon(KeepByIcons.DeleteSweep, contentDescription = "Delete capture", tint = s.urgent.content)
-            }
-        }
     }
 
     if (showDeleteDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Delete capture?") },
-            text = {
-                Text(
-                    if (manual) "This permanently removes the deadline." else "Removes KeepBy’s copy and extracted record. The original in your gallery or files stays intact.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            },
-            confirmButton = {
-                KeepByButton(
-                    onClick = {
-                        showDeleteDialog = false
-                        onDeleteConfirm()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = s.urgent.content),
-                ) {
-                    Text(if (manual) "Delete" else "Delete & free ${Formatters.formatBytes(entity.fileSizeBytes)}")
-                }
-            },
-            dismissButton = {
-                KeepBySecondaryButton(onClick = { showDeleteDialog = false }) { Text("Cancel") }
-            },
-        )
+        com.arsh.keepby.ui.components.DeleteConfirmation(entity.title, manual,
+            onKeep = { showDeleteDialog = false },
+            onDelete = {
+                showDeleteDialog = false
+                onDeleteConfirm()
+            })
     }
 
     if (showDatePicker) {
-        val pickerState = rememberDatePickerState(initialSelectedDateMillis = DeadlinePolicy.pickerDay(expiryMs))
-        DatePickerDialog(
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = DeadlinePolicy.pickerDay(eventStart ?: expiryMs))
+        KeepByDateDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(
                     onClick = {
                         pickerState.selectedDateMillis?.let { chosen ->
-                            expiryMs = if (manual || category.customAlert) DeadlinePolicy.moveManualDeadline(chosen, entity.eventStartEpochMs)
-                                else DeadlinePolicy.localDay(chosen)
+                            if (manual) {
+                                expiryMs = DeadlinePolicy.moveManualDeadline(chosen, eventStart)
+                                if (category == CaptureCategory.EVENT_TICKET) eventStart = expiryMs
+                            } else {
+                                val dates = DeadlinePolicy.pickedImportDates(chosen, category)
+                                expiryMs = dates.expiry
+                                eventStart = dates.eventStart
+                            }
                         }
                         showDatePicker = false
                     },
-                ) { Text("Set date") }
+                ) { Text(stringResource(R.string.set_date)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) }
             },
         ) {
             DatePicker(state = pickerState)

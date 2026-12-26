@@ -42,7 +42,7 @@ interface AdSdkGateway {
     fun preloadRewarded(adUnitId: String, onStateChanged: (Boolean) -> Unit)
     fun preloadAppOpen(adUnitId: String, onStateChanged: (Boolean) -> Unit)
     fun showInterstitial(activity: Activity, onDismissed: () -> Unit)
-    fun showRewarded(activity: Activity, onRewardEarned: () -> Unit, onDismissedWithoutReward: () -> Unit)
+    fun showRewarded(activity: Activity, placement: RewardPlacement, onRewardEarned: () -> Unit, onDismissedWithoutReward: () -> Unit)
     fun showAppOpen(activity: Activity, onDismissed: () -> Unit)
 }
 
@@ -159,7 +159,8 @@ class GmaNextGenGateway(private val appContext: Context) : AdSdkGateway {
             onDismissed()
         }
         ad.adEventCallback = object : InterstitialAdEventCallback {
-            override fun onAdPaid(value: AdValue) = reportTestPayment("Interstitial", value)
+            override fun onAdImpression() = PlacementReport.impression(activity, "Cleanup · interstitial")
+            override fun onAdPaid(value: AdValue) = PlacementReport.paid(activity, "Cleanup · interstitial", value)
 
             override fun onAdDismissedFullScreenContent() = completeOnce()
 
@@ -172,6 +173,7 @@ class GmaNextGenGateway(private val appContext: Context) : AdSdkGateway {
 
     override fun showRewarded(
         activity: Activity,
+        placement: RewardPlacement,
         onRewardEarned: () -> Unit,
         onDismissedWithoutReward: () -> Unit,
     ) {
@@ -186,10 +188,14 @@ class GmaNextGenGateway(private val appContext: Context) : AdSdkGateway {
         fun completeOnce() {
             if (completed) return
             completed = true
-            if (rewardEarned) onRewardEarned() else onDismissedWithoutReward()
+            if (rewardEarned) {
+                PlacementReport.reward(activity, "Reward · ${placement.title}")
+                onRewardEarned()
+            } else onDismissedWithoutReward()
         }
         ad.adEventCallback = object : RewardedAdEventCallback {
-            override fun onAdPaid(value: AdValue) = reportTestPayment("Rewarded", value)
+            override fun onAdImpression() = PlacementReport.impression(activity, "Reward · ${placement.title}")
+            override fun onAdPaid(value: AdValue) = PlacementReport.paid(activity, "Reward · ${placement.title}", value)
 
             override fun onAdDismissedFullScreenContent() = completeOnce()
 
@@ -222,7 +228,8 @@ class GmaNextGenGateway(private val appContext: Context) : AdSdkGateway {
             onDismissed()
         }
         ad.adEventCallback = object : AppOpenAdEventCallback {
-            override fun onAdPaid(value: AdValue) = reportTestPayment("AppOpen", value)
+            override fun onAdImpression() = PlacementReport.impression(activity, "Resume · app open")
+            override fun onAdPaid(value: AdValue) = PlacementReport.paid(activity, "Resume · app open", value)
 
             override fun onAdDismissedFullScreenContent() = completeOnce()
 
@@ -367,7 +374,7 @@ class AdController(
 
     fun showRewarded(
         activity: Activity,
-        @Suppress("UnusedParameter") placement: RewardPlacement,
+        placement: RewardPlacement,
         onRewardEarned: () -> Unit,
         onUnavailableOrDismissed: () -> Unit,
     ) {
@@ -378,6 +385,7 @@ class AdController(
         _rewardedReady.value = false
         gateway.showRewarded(
             activity = activity,
+            placement = placement,
             onRewardEarned = {
                 preload(_rewardedReady, BuildConfig.AD_UNIT_REWARDED, gateway::preloadRewarded)
                 onRewardEarned()

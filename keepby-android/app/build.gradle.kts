@@ -201,6 +201,7 @@ dependencies {
 
     implementation(libs.google.ads.nextgen)
     implementation(libs.google.ump)
+    implementation(libs.google.play.review)
     implementation(libs.haze)
     implementation(libs.oneui.icons)
 

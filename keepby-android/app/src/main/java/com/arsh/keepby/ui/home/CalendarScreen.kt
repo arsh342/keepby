@@ -1,5 +1,10 @@
 package com.arsh.keepby.ui.home
 
+import com.arsh.keepby.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.arsh.keepby.domain.reminder.occurrences
+import com.arsh.keepby.domain.reminder.Agenda
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -67,9 +72,9 @@ internal fun CalendarScreen(
         selectedDay = it.toEpochDay()
     }
     val calendar: @Composable () -> Unit = {
-        Column(Modifier.padding(horizontal = margin), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PageHeading("Calendar", leading = { BackButton(onBack) },
-                trailing = { TextButton(onClick = { choose(today) }) { Text("Today") } })
+        Column(Modifier.padding(horizontal = margin), verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
+            PageHeading(stringResource(R.string.widget_calendar), leading = { BackButton(onBack) },
+                trailing = { TextButton(onClick = { choose(today) }) { Text(stringResource(R.string.today)) } })
             MonthGrid(today, selected, entries, choose)
         }
     }
@@ -84,7 +89,7 @@ internal fun CalendarScreen(
             LazyColumn(
                 Modifier.weight(1f).fillMaxHeight(),
                 contentPadding = padding,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap),
             ) {
                 if (!wide) item { calendar() }
                 item {
@@ -95,13 +100,13 @@ internal fun CalendarScreen(
                             KeepBySecondaryButton(onClick = { onAdd(selected) }) {
                                 Icon(KeepByIcons.Add, null)
                                 Spacer(Modifier.width(4.dp))
-                                Text("Add")
+                                Text(stringResource(R.string.add))
                             }
                         }
                     }
                 }
                 if (rows.isEmpty()) {
-                    item { EmptyStateView("No deadlines for this day") }
+                    item { EmptyStateView(stringResource(R.string.nothing_day)) }
                 } else {
                     captureRows(rows, agenda.now, null, onOpen, null)
                 }
@@ -132,7 +137,7 @@ private fun MonthGrid(
                         Text(it.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale)), style = MaterialTheme.typography.titleLarge)
                     }
                     val count = entries.values.sumOf { it.size }
-                    Text("$count ${if (count == 1) "deadline" else "deadlines"}", style = MaterialTheme.typography.bodyMedium,
+                    Text(pluralStringResource(R.plurals.deadline_count, count, count), style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = { choose(selected.plusMonths(1)) }) {
@@ -172,7 +177,7 @@ private fun MonthGrid(
                                 contentColor = if (active) palette.onPrimary else palette.onSurface,
                                 shape = CircleShape,
                             ) {
-                                Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.Center,
+                                Column(Modifier.heightIn(min = KeepByThemeTokens.touchTarget), verticalArrangement = Arrangement.Center,
                                     horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(day.toString(), style = MaterialTheme.typography.titleMedium)
                                     Row(Modifier.height(8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp),

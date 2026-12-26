@@ -26,9 +26,10 @@ Read this file first before creating, editing, or refactoring any file in `com.a
 Never add any of the following to `app/src/main/AndroidManifest.xml`:
 - `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` / `READ_EXTERNAL_STORAGE` (use Android Photo Picker)
 - `USE_EXACT_ALARM` / `SCHEDULE_EXACT_ALARM` (use `WorkManager` + inexact notifications)
-- `READ_CALENDAR` / `WRITE_CALENDAR` (use `Intent.ACTION_INSERT`)
 - `CAMERA` (ML Kit Document Scanner handles capture out-of-process)
 - `ACCESS_FINE_LOCATION` / `READ_CONTACTS` / `READ_CALL_LOG`
+
+Calendar exception. Request `READ_CALENDAR` and `WRITE_CALENDAR` only for explicit automatic export to a user-selected writable calendar. Never read existing events. Keep manual export permission-free via ACTION_INSERT.
 
 ## 4. Coding & Dependency Rules (December 2026 Baseline)
 

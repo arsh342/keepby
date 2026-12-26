@@ -35,6 +35,7 @@ enum class UrgencyLevel {
 }
 
 enum class IngestSource {
+    WATCHED_FOLDER,
     SHARE_SHEET,
     DOC_SCANNER,
     PHOTO_PICKER,
@@ -78,6 +79,7 @@ data class ParsedCaptureResult(
     val matchedRetailerKey: String? = null,
     val warnings: List<String> = emptyList(),
     val deadlineHint: String? = null,
+    val verifiedDeadline: Boolean = false,
 )
 
 data class CaptureDraft(

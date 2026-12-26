@@ -5,21 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>KeepBy Privacy Policy</title>
   <meta name="description" content="KeepBy Privacy Policy — screenshots, OCR and deadline records stay on your device. Advertising data is handled by Google Mobile Ads under your consent choices." />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="wrap">
-    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="42" height="42">KeepBy</a>
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34">KeepBy</a>
     <nav aria-label="Main">
-      <a href="index.html#features">Features</a>
-      <a href="index.html#guide">How it works</a>
-      <a href="index.html">Home</a>
+      <a href="/#features">Features</a>
+      <a href="/#guide">How it works</a>
+      <a href="/privacy.html" aria-current="page">Privacy</a>
     </nav>
+    <a class="support" href="mailto:arshth134@gmail.com">Support <span aria-hidden="true">↗</span></a>
   </header>
-  <main><article>
-    <h1>KeepBy Privacy Policy</h1>
-    <p class="meta">Effective date: 25 December 2026<br />App: KeepBy (package <code>com.arsh.keepby</code>)</p>
+  <main class="wrap policy" id="main">
+    <aside>
+      <p class="kicker">On this page</p>
+      <nav aria-label="Policy sections">
+        <a href="#device">Data that stays on your device</a>
+        <a href="#sharing">Exports and sharing</a>
+        <a href="#diagnostics">Optional local diagnostics</a>
+        <a href="#network">Network use</a>
+        <a href="#advertising">Advertising data</a>
+        <a href="#permissions">Permissions</a>
+        <a href="#automation">Optional automation</a>
+        <a href="#children">Children</a>
+        <a href="#changes">Changes to this policy</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </aside>
+    <article>
+    <h1>Privacy policy</h1>
+    <p class="meta">Effective date: 26 December 2026<br />App: KeepBy (package <code>com.arsh.keepby</code>)</p>
 
     <p>
       KeepBy is an offline-first Android utility that turns screenshots, photos and PDF
@@ -28,9 +46,9 @@
       and what leaves your device.
     </p>
 
-    <h2>Data that stays on your device</h2>
+    <h2 id="device">Data that stays on your device</h2>
     <p>
-      The following data is stored <strong>only on your device</strong>, in the app's
+      KeepBy stores the following data on your device in the app's
       private storage. It is never transmitted to us or to any server we operate —
       KeepBy has no accounts, no backend database and no cloud sync:
     </p>
@@ -47,14 +65,32 @@
       excluded from Android cloud backup.
     </p>
 
-    <h2>Network use</h2>
+    <h2 id="sharing">Exports and sharing</h2>
+    <p>
+      If you choose to create an encrypted Vault backup, you control where the file
+      is saved and who receives the password. A shared claim PDF can include receipt
+      images and extracted text. Check the preview before sharing. Deleting an item
+      or uninstalling KeepBy does not remove backups or copies you have shared.
+      Share KeepBy sends a link to the website, without your saved records.
+    </p>
+    <h2 id="diagnostics">Optional local diagnostics</h2>
+    <p>
+      Ad performance tracking in Settings is off by default. When enabled, KeepBy
+      stores daily counts of app use, ad impressions and rewards, plus estimated
+      ad values by placement and currency on this device. The local report covers
+      up to 35 days. Older entries are removed when you reopen the app. Turn it
+      off to erase the report. KeepBy does not send this report to the developer.
+      Google Mobile Ads processes ad data separately as described below.
+    </p>
+    <h2 id="network">Network use</h2>
     <ul>
+      <li><strong>Google Play reviews</strong> may be offered after saving items. Google Play handles the review and any feedback you choose to submit.</li>
       <li><strong>Advertising and consent (Google AdMob / UMP):</strong> see below.</li>
       <li><strong>Retailer rules:</strong> the app may optionally fetch a small public JSON file (<code>retailers.json</code> on this site) with default return/warranty windows. The request sends no personal data — only a standard conditional-request header. The app works fully offline with the bundled copy.</li>
       <li><strong>On-device ML Kit:</strong> OCR and document scanning run on your device via Google Play Services; only the initial recognition-model download (handled by Google Play) involves the network.</li>
     </ul>
 
-    <h2>Advertising data (Google Mobile Ads)</h2>
+    <h2 id="advertising">Advertising data (Google Mobile Ads)</h2>
     <p>
       KeepBy is supported by ads served through Google Mobile Ads (AdMob) and the
       Google User Messaging Platform (UMP) for consent. Before any ad request, the app
@@ -76,36 +112,64 @@
       declining consent does not affect any app functionality.
     </p>
 
-    <h2>Permissions</h2>
+    <h2 id="permissions">Permissions</h2>
     <ul>
       <li><strong>Internet / network state</strong> — ad requests, consent checks, and the optional retailer-rules fetch.</li>
       <li><strong>Notifications</strong> (Android 13+) — deadline and daily-digest alerts. Optional: the app works fully without it.</li>
     </ul>
     <p>
-      KeepBy requests <strong>no</strong> storage, camera, location, contacts or calendar
-      permissions. Photos are picked with the Android Photo Picker, paper bills are
-      scanned by the ML Kit scanner UI, and calendar events are created in your default
-      calendar app via a system intent you confirm yourself.
+      KeepBy uses the Android Photo Picker and the ML Kit scanner without requesting
+      broad photo library or camera access. It does not request location or contacts access.
+    </p>
+    <h2 id="automation">Optional automation</h2>
+    <p>
+      If you choose a folder, Android grants KeepBy continuing read access to that folder.
+      KeepBy periodically checks new or changed images and PDFs directly inside it. Choose
+      a local folder if you do not want your document provider to download files.
+      Recognition runs on your device. KeepBy stores the folder reference and file change
+      identifiers locally. It removes temporary copies of skipped files. Stop watching in
+      Settings to release access and clear the folder reference and identifiers. Saved items
+      stay in your Vault until you delete them. Automatic saving of files you share or open
+      is a separate option.
+    </p>
+    <p>
+      Automatic calendar export requires calendar read and write access. KeepBy lists
+      writable calendars and adds a category and date to the one you choose. It does not
+      read existing events or attach files, OCR text or amounts. Your calendar provider may
+      sync events or make them visible to people sharing the calendar. Turn off Add to calendar
+      to stop future exports. Edit or delete exported events in your calendar. Revoke calendar
+      permissions at any time in Android settings. Manual calendar export still works through
+      a confirmation screen without these permissions.
     </p>
 
-    <h2>Children</h2>
+    <h2 id="children">Children</h2>
     <p>
       KeepBy is a general-purpose utility and is not directed at children under 13
       (or the equivalent minimum age in your country). We do not knowingly collect
       personal information from children.
     </p>
 
-    <h2>Changes to this policy</h2>
+    <h2 id="changes">Changes to this policy</h2>
     <p>
       If this policy changes, the updated version will be posted at this URL with a new
       effective date. Material changes will be reflected here before they take effect.
     </p>
 
-    <h2>Contact</h2>
+    <h2 id="contact">Contact</h2>
     <p>
       Questions about privacy? Contact the developer at
       <a href="mailto:arshth134@gmail.com">arshth134@gmail.com</a>.
     </p>
-  </article></main>
+    </article>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">KeepBy</a>
+    <nav aria-label="Resources">
+      <a href="/privacy.html">Privacy policy</a>
+      <a href="/retailers.json">Retailer defaults (JSON)</a>
+      <a href="/app-ads.txt">app-ads.txt</a>
+    </nav>
+    <small>KeepBy is an independent Android app and is not affiliated with Google or Samsung.</small>
+  </footer>
 </body>
 </html>

@@ -1,5 +1,9 @@
 package com.arsh.keepby.ui.settings
 
+import com.arsh.keepby.ui.components.KeepByDialog
+import com.arsh.keepby.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import com.arsh.keepby.ui.components.screenEdges
 import com.arsh.keepby.ui.components.PageHeading
 import com.arsh.keepby.ui.theme.KeepByThemeTokens
@@ -18,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import com.arsh.keepby.ui.components.KeepByButton
 import com.arsh.keepby.ui.components.KeepBySegments
 import androidx.compose.material3.Icon
@@ -27,7 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import com.arsh.keepby.ui.components.KeepBySecondaryButton
 import com.arsh.keepby.ui.components.KeepByField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import com.arsh.keepby.ui.components.SwitchRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +55,7 @@ fun SettingsScreen(
     onSetThemeMode: (String) -> Unit,
     onSetReturnDays: (Int) -> Unit,
     onSetWarrantyMonths: (Int) -> Unit,
+    onReminderOptions: (Int, Int, Int) -> Unit,
     onSetDigestEnabled: (Boolean) -> Unit,
     onSetDigestTime: (Int, Int) -> Unit,
     onRequestAddCustomRule: (name: String, returnDays: Int, warrantyMonths: Int) -> Unit,
@@ -59,6 +63,7 @@ fun SettingsScreen(
     onSyncRules: () -> Unit,
     onOpenPrivacyOptions: () -> Unit,
     modifier: Modifier = Modifier,
+    automationControls: (@Composable () -> Unit)? = null,
 ) {
     var showTime by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var showAddRuleDialog by remember { mutableStateOf(false) }
@@ -68,53 +73,53 @@ fun SettingsScreen(
     val preferences: LazyListScope.() -> Unit = {
         item {
             SettingSegments(
-                "Theme",
-                listOf("system" to "System", "light" to "Light", "dark" to "Dark"),
+                stringResource(R.string.theme),
+                listOf("system" to stringResource(R.string.system), "light" to stringResource(R.string.light), "dark" to stringResource(R.string.dark)),
                 state.prefs.themeMode, onSetThemeMode,
             )
         }
         item {
             SettingSegments(
-                "Default return window", listOf(7, 14, 30, 60).map { it to "$it d" },
+                stringResource(R.string.default_returns), listOf(7, 14, 30, 60).map { it to stringResource(R.string.days_short, it) },
                 state.prefs.defaultReturnDays, onSetReturnDays,
             )
         }
         item {
             SettingSegments(
-                "Default warranty duration", listOf(6, 12, 24, 36).map { it to "$it mo" },
+                stringResource(R.string.default_warranty), listOf(6, 12, 24, 36).map { it to stringResource(R.string.months_short, it) },
                 state.prefs.defaultWarrantyMonths, onSetWarrantyMonths,
             )
         }
         item {
-            SectionCard("Privacy & home screen") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("App lock", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Switch(checked = state.prefs.appLockEnabled, onCheckedChange = onAppLock)
-                }
-                Text("Unlock KeepBy when you return. Reminder details and widget counts stay hidden.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionCard(stringResource(R.string.privacy_home)) {
+                SwitchRow(stringResource(R.string.app_lock), state.prefs.appLockEnabled,
+                    stringResource(R.string.lock_summary), onAppLock)
                 Spacer(Modifier.height(12.dp))
                 com.arsh.keepby.widget.WidgetControls(context)
             }
         }
+        if (automationControls != null) item { SectionCard(stringResource(R.string.automation), automationControls) }
         item {
-            SectionCard("Notifications") {
-                NotificationStatus(notificationHelper, state.prefs.digestEnabled, onNotificationsRestored)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Daily expiry summary", modifier = Modifier.weight(1f).padding(end = 8.dp), style = MaterialTheme.typography.bodyLarge)
-                    Switch(
-                        checked = state.prefs.digestEnabled,
-                        onCheckedChange = { enabled ->
-                            feedback.performHapticFeedback(if (enabled) androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOn else androidx.compose.ui.hapticfeedback.HapticFeedbackType.ToggleOff)
-                            onSetDigestEnabled(enabled)
-                        },
-                    )
+            SectionCard(stringResource(R.string.notifications)) {
+                NotificationStatus(notificationHelper, state.prefs.digestEnabled || state.prefs.weeklyDay != 0, onNotificationsRestored)
+                SwitchRow(stringResource(R.string.daily_summary), state.prefs.digestEnabled, change = onSetDigestEnabled)
+                val prefs = state.prefs
+                val days = java.time.DayOfWeek.values().map {
+                    it.value to it.getDisplayName(java.time.format.TextStyle.FULL, androidx.compose.ui.platform.LocalConfiguration.current.locales[0])
                 }
-                androidx.compose.animation.AnimatedVisibility(visible = state.prefs.digestEnabled) {
+                com.arsh.keepby.ui.capture.ChoiceRow(stringResource(R.string.weekly_outlook), prefs.weeklyDay,
+                    listOf(0 to stringResource(R.string.off)) + days) { onReminderOptions(it, prefs.warrantyLead, prefs.snoozeHours) }
+                Spacer(Modifier.height(8.dp))
+                com.arsh.keepby.ui.capture.ChoiceRow(stringResource(R.string.warranty_alert), prefs.warrantyLead,
+                    listOf(0 to stringResource(R.string.off), 7 to pluralStringResource(R.plurals.days_before, 7, 7), 14 to pluralStringResource(R.plurals.days_before, 14, 14), 30 to pluralStringResource(R.plurals.days_before, 30, 30))) {
+                    onReminderOptions(prefs.weeklyDay, it, prefs.snoozeHours)
+                }
+                Spacer(Modifier.height(8.dp))
+                com.arsh.keepby.ui.capture.ChoiceRow(stringResource(R.string.snooze), prefs.snoozeHours,
+                    listOf(1 to pluralStringResource(R.plurals.hours, 1, 1), 3 to pluralStringResource(R.plurals.hours, 3, 3), 6 to pluralStringResource(R.plurals.hours, 6, 6))) {
+                    onReminderOptions(prefs.weeklyDay, prefs.warrantyLead, it)
+                }
+                androidx.compose.animation.AnimatedVisibility(visible = prefs.digestEnabled || prefs.weeklyDay != 0) {
                     val hour = state.prefs.digestHour
                     val minute = state.prefs.digestMinute
                     val time = java.time.LocalTime.of(hour, minute)
@@ -124,7 +129,7 @@ fun SettingsScreen(
                             feedback.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.ContextClick)
                             showTime = true
                         },
-                        shape = MaterialTheme.shapes.medium,
+                        shape = androidx.compose.foundation.shape.CircleShape,
                         color = MaterialTheme.colorScheme.surfaceContainerHighest,
                     ) {
                         Row(
@@ -132,7 +137,7 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(KeepByIcons.Snooze, null, Modifier.size(22.dp))
-                            Text("Digest time", Modifier.weight(1f).padding(start = 12.dp))
+                            Text(stringResource(R.string.digest_time), Modifier.weight(1f).padding(start = 12.dp))
                             Text(
                                 time.format(java.time.format.DateTimeFormatter.ofPattern(format)),
                                 style = MaterialTheme.typography.titleMedium,
@@ -146,7 +151,7 @@ fun SettingsScreen(
     }
     val retailers: LazyListScope.() -> Unit = {
         item {
-            SectionCard("Retailer return rules (${state.retailerRules.size})") {
+            SectionCard(stringResource(R.string.rule_count, state.retailerRules.size)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -155,20 +160,20 @@ fun SettingsScreen(
                         onClick = { showAddRuleDialog = true },
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 48.dp),
+                            .heightIn(min = KeepByThemeTokens.touchTarget),
                     ) {
                         Icon(KeepByIcons.Add, contentDescription = null)
-                        Text(" Add rule")
+                        Text(" " + stringResource(R.string.rule_action))
                     }
                     KeepBySecondaryButton(
                         onClick = onSyncRules,
                         enabled = !state.isSyncing,
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 48.dp),
+                            .heightIn(min = KeepByThemeTokens.touchTarget),
                     ) {
                         Icon(KeepByIcons.Refresh, contentDescription = null)
-                        Text(" Sync")
+                        Text(" " + stringResource(R.string.sync_rules))
                     }
                 }
                 state.syncStatus?.let { status ->
@@ -216,11 +221,19 @@ fun SettingsScreen(
         }
     }
     val privacy: LazyListScope.() -> Unit = {
-        item { SectionCard("Vault backup") { backupControls() } }
         item {
-            SectionCard("Privacy and data") {
+            SectionCard(stringResource(R.string.about)) {
+                KeepBySecondaryButton(onClick = { PlayFeedback.share(context) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.share_app))
+                }
+            }
+        }
+        item { SectionCard(stringResource(R.string.diagnostics)) { LocalReport() } }
+        item { SectionCard(stringResource(R.string.backup)) { backupControls() } }
+        item {
+            SectionCard(stringResource(R.string.privacy_data)) {
                 Text(
-                    text = "Your receipts stay on this device unless you export them.",
+                    text = "Receipts stay on this device unless exported.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -233,16 +246,16 @@ fun SettingsScreen(
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Privacy policy") }
+                ) { Text(stringResource(R.string.policy)) }
                 if (isPrivacyOptionsRequired) {
                     Spacer(modifier = Modifier.height(8.dp))
                     KeepBySecondaryButton(
                         onClick = onOpenPrivacyOptions,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp),
+                            .heightIn(min = KeepByThemeTokens.touchTarget),
                     ) {
-                        Text("Ad privacy options")
+                        Text(stringResource(R.string.ad_options))
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -261,7 +274,7 @@ fun SettingsScreen(
         val spacing = Arrangement.spacedBy(14.dp)
         if (split) {
             Column(verticalArrangement = spacing, modifier = Modifier.padding(top = edges.calculateTopPadding() + 12.dp)) {
-                PageHeading("Settings", root = true)
+                PageHeading(stringResource(R.string.nav_settings), root = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
@@ -284,7 +297,7 @@ fun SettingsScreen(
                 contentPadding = PaddingValues(top = edges.calculateTopPadding() + 12.dp, bottom = edges.calculateBottomPadding() + 96.dp),
                 verticalArrangement = spacing,
             ) {
-                item { PageHeading("Settings", root = true) }
+                item { PageHeading(stringResource(R.string.nav_settings), root = true) }
                 preferences()
                 privacy()
                 retailers()
@@ -308,27 +321,27 @@ fun SettingsScreen(
         var name by remember { mutableStateOf("") }
         var returnDays by remember { mutableStateOf("30") }
         var warrantyMonths by remember { mutableStateOf("12") }
-        AlertDialog(
+        KeepByDialog(
             onDismissRequest = { showAddRuleDialog = false },
-            title = { Text("Add store rule") },
+            title = { Text(stringResource(R.string.add_rule)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     KeepByField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("Store name") },
+                        label = { Text(stringResource(R.string.store_name)) },
                         singleLine = true,
                     )
                     KeepByField(
                         value = returnDays,
                         onValueChange = { returnDays = it.filter(Char::isDigit) },
-                        label = { Text("Return window (days)") },
+                        label = { Text(stringResource(R.string.window_days)) },
                         singleLine = true,
                     )
                     KeepByField(
                         value = warrantyMonths,
                         onValueChange = { warrantyMonths = it.filter(Char::isDigit) },
-                        label = { Text("Warranty (months)") },
+                        label = { Text(stringResource(R.string.warranty_months)) },
                         singleLine = true,
                     )
                 }
@@ -344,10 +357,10 @@ fun SettingsScreen(
                         showAddRuleDialog = false
                     },
                     enabled = name.isNotBlank(),
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                KeepBySecondaryButton(onClick = { showAddRuleDialog = false }) { Text("Cancel") }
+                KeepBySecondaryButton(onClick = { showAddRuleDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -410,12 +423,12 @@ private fun DigestTimeDialog(
         initialMinute = minute,
         is24Hour = android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current),
     )
-    AlertDialog(
+    KeepByDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Digest time") },
+        title = { Text(stringResource(R.string.digest_time)) },
         text = { androidx.compose.material3.TimeInput(state = time) },
         containerColor = MaterialTheme.colorScheme.surface,
-        dismissButton = { KeepBySecondaryButton(onClick = onDismiss) { Text("Cancel") } },
-        confirmButton = { KeepByButton(onClick = { onSet(time.hour, time.minute) }) { Text("Set time") } },
+        dismissButton = { KeepBySecondaryButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { KeepByButton(onClick = { onSet(time.hour, time.minute) }) { Text(stringResource(R.string.set_time)) } },
     )
 }

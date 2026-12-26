@@ -52,7 +52,7 @@ class FormattersTest {
             Formatters.formatCountdown(now + dayMs, now, CaptureCategory.RETURN_REFUND, CaptureStatus.EXPIRING_SOON, ZoneOffset.UTC),
         )
         assertEquals(
-            "6 mo",
+            "180d left",
             Formatters.formatCountdown(now + 180 * dayMs, now, CaptureCategory.WARRANTY, CaptureStatus.PROTECTED_WARRANTY, ZoneOffset.UTC),
         )
     }

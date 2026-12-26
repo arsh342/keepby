@@ -4,6 +4,12 @@ KeepBy turns receipts, screenshots and PDF invoices into reminders for returns, 
 
 [Website](https://keepbyapp.vercel.app/) · [Privacy policy](https://keepbyapp.vercel.app/privacy.html) · [Android guide](keepby-android/README.md) · [Design and engineering notes](keepby-android/docs/)
 
+## Languages and widgets
+
+The main screens and widgets support English, Hindi and Spanish. On Android 13 and later, select KeepBy in Android’s app language settings. Earlier versions follow the device language. Some messages remain in English. Interface translations do not change document recognition.
+
+Choose Next 7 days, Today or Payments in the launcher. Resize to a single row or column for a rounded summary, or expand the weekly widget to show the month. Available space, text size and launcher support determine which controls fit.
+
 ## Run the Android app
 
 Open `keepby-android/` in Android Studio. The project uses a Java 25 Gradle daemon, Java 17 bytecode, Android SDK Platform 37.2 and NDK 30.0.16248370. The minimum device API is 24. Set `ANDROID_HOME` for command-line builds or let Android Studio configure the SDK location.

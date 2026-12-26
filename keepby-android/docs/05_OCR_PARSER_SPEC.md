@@ -19,9 +19,10 @@ Pure Kotlin (`domain/parser/`), zero Android dependencies, executed on `Dispatch
    - `EVENT_TICKET`: `ticket`, `seat`, `gate`, `venue`, `boarding`, `pnr`, `admit`, `showtime`, `flight`, `train`
    - `TEMP_CODE`: `coupon`, `promo`, `voucher`, `wi-fi`, `wifi`, `password`, `otp`, `tracking`, `gift card`
 5. **Expiry Calculation Defaults:**
+   - Date-only deadlines remain valid through the end of the selected local day, including daylight-saving transitions.
    - `RETURN_REFUND`: Prefer a labelled return, exchange or refund deadline. Otherwise add a printed window, retailer rule or user default to the purchase date. A dispatch date is not a deadline.
    - `WARRANTY`: Prefer an explicit warranty end date, otherwise add the retailer or default warranty period to the purchase date.
-   - `EVENT_TICKET`: `eventDate + 24 hours` (keeps ticket live during event, purge-queued day after).
+   - `EVENT_TICKET`: Use the labelled event date for calendar entries and alerts. Keep imported tickets until the next local midnight. Editing the date moves both timestamps.
    - `TEMP_CODE`: `capturedDate + 7 days`.
 6. **Confidence Score:**
    - `0.80`+ when at least one key signal (date, amount, code/serial) extracted.

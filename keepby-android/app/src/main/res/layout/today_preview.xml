@@ -1,7 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center_vertical" android:padding="14dp"
-    android:background="@drawable/week_panel">
+    android:background="@drawable/widget_pill">
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="@string/today_title" android:textColor="#FFFFFF" android:textSize="13sp"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"

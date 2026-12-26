@@ -1,5 +1,7 @@
 package com.arsh.keepby.ui.lock
 
+import com.arsh.keepby.R
+import androidx.compose.ui.res.stringResource
 import android.app.Application
 import android.app.NotificationManager
 import androidx.compose.foundation.layout.*
@@ -12,6 +14,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.arsh.keepby.KeepByApp
 import com.arsh.keepby.ui.components.KeepByButton
+import com.arsh.keepby.ui.components.SystemBarFades
 import kotlinx.coroutines.launch
 
 internal enum class Request(val title: String) {
@@ -41,13 +44,14 @@ internal class LockSession(application: Application) : AndroidViewModel(applicat
 
 @Composable
 internal fun LockedScreen(onUnlock: () -> Unit) {
-    Surface(Modifier.fillMaxSize()) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.safeDrawingPadding().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center) {
-            Text("KeepBy is locked", style = MaterialTheme.typography.headlineLarge,
+            Text(stringResource(R.string.locked), style = MaterialTheme.typography.headlineLarge,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(20.dp))
-            KeepByButton(onClick = onUnlock) { Text("Unlock") }
+            KeepByButton(onClick = onUnlock) { Text(stringResource(R.string.unlock)) }
         }
+        SystemBarFades(Modifier.fillMaxSize())
     }
 }

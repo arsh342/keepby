@@ -1,4 +1,4 @@
-package com.arsh.keepby.ui.capture
+package com.arsh.keepby.domain.automation
 
 import com.arsh.keepby.core.model.CaptureDraft
 import com.arsh.keepby.data.db.CaptureEntity

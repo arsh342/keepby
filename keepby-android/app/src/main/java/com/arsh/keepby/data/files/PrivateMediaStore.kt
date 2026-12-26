@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.webkit.MimeTypeMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -55,12 +56,14 @@ class PrivateMediaStore(private val context: Context) {
                     val buffer = ByteArray(64 * 1024)
                     var total = 0L
                     while (true) {
+                        ensureActive()
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count
                         if (total > 64L * 1024 * 1024) throw java.io.IOException("File exceeds 64 MB")
                         output.write(buffer, 0, count)
                     }
+                    if (total == 0L) throw java.io.IOException("Empty file")
                     total
                 }
             } ?: throw java.io.IOException("Unable to open source")
@@ -145,7 +148,8 @@ class PrivateMediaStore(private val context: Context) {
     suspend fun deleteFile(path: String?): Long = withContext(Dispatchers.IO) {
         if (path.isNullOrBlank()) return@withContext 0L
         val file = File(path)
-        if (!file.exists()) return@withContext 0L
+        if (file.parentFile != capturesDir && file.parentFile != thumbsDir) return@withContext 0L
+        if (!file.isFile) return@withContext 0L
         val len = file.length()
         if (file.delete()) len else 0L
     }

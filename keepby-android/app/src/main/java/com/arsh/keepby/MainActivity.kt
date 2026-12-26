@@ -56,12 +56,13 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        com.arsh.keepby.ads.PlacementReport.visit(this)
         // App Open ads: only on foreground return after >=5min away, never on
         // first start, and never when returning directly from a share/deep-link
         // intent (AdController additionally caps at 2/day + post-onboarding).
         val wasAwayLongEnough = backgroundedAtMs > 0L &&
             System.currentTimeMillis() - backgroundedAtMs >= APP_OPEN_MIN_BACKGROUND_MS
-        val isExternalReturn = intent?.action == Intent.ACTION_SEND ||
+        val isExternalReturn = intent?.action == Intent.ACTION_VIEW || intent?.action == Intent.ACTION_SEND ||
             intent?.action == Intent.ACTION_SEND_MULTIPLE ||
             intent?.hasExtra(NotificationHelper.EXTRA_OPEN_ROUTE) == true
         if (!lockEnabled && hasStartedOnce && wasAwayLongEnough && !isExternalReturn) {
@@ -169,7 +170,8 @@ class MainActivity : FragmentActivity() {
     @Suppress("DEPRECATION")
     private fun extractSharedUris(intent: Intent?): List<Uri> {
         if (intent == null) return emptyList()
-        return when (intent.action) {
+        val streams = when (intent.action) {
+            Intent.ACTION_VIEW -> listOfNotNull(intent.data)
             Intent.ACTION_SEND -> {
                 val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
@@ -185,8 +187,11 @@ class MainActivity : FragmentActivity() {
                     intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
                 }
             }
-            else -> emptyList()
+            else -> return emptyList()
         }
+        return streams.ifEmpty {
+            intent.clipData?.let { clip -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } }.orEmpty()
+        }.filter { it.scheme == "content" && it.authority?.startsWith(packageName) == false }.distinct()
     }
 
     private companion object {

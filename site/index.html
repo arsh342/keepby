@@ -5,83 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KeepBy — Receipts, returns &amp; reminders for Android</title>
   <meta name="description" content="KeepBy turns receipts and screenshots into return, warranty and payment reminders. Scan or import documents and track deadlines on your Android device.">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="wrap">
-    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="42" height="42">KeepBy</a>
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34">KeepBy</a>
     <nav aria-label="Main">
-      <a href="#features">Features</a>
-      <a href="#guide">How it works</a>
-      <a href="privacy.html">Privacy</a>
+      <a href="/#features">Features</a>
+      <a href="/#guide">How it works</a>
+      <a href="/privacy.html">Privacy</a>
     </nav>
+    <a class="support" href="mailto:arshth134@gmail.com">Support <span aria-hidden="true">↗</span></a>
   </header>
-  <main>
+  <main id="main">
     <section class="hero wrap">
       <div class="intro">
-        <p class="platform">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 18a11 11 0 0 1 22 0z"/><path d="m4 3 4 7m12-7-4 7"/><path class="eyes" d="M7 13h.1m9.8 0h.1"/></svg>
-          For Android
-        </p>
-        <h1>Your receipts,<br><span>right on time.<svg viewBox="0 0 340 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16Q165 -6 336 12Q177 4 3 19Z"/></svg></span></h1>
-        <p class="lead">Turn receipts and screenshots into reminders for returns, warranties and bills. KeepBy reads the dates right on your phone.</p>
-        <a class="button" href="#guide">See how it works <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
-        <p class="note"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>No account needed</p>
+        <p class="kicker">KeepBy for Android</p>
+        <h1>Every deadline<br> <em>in sight.</em></h1>
+        <p class="lead">Turn receipts, screenshots and PDFs into reminders for returns, warranties and bills. KeepBy reads the dates on your phone.</p>
+        <a class="button" href="#guide">See how it works <span aria-hidden="true">↓</span></a>
+        <p class="note">No account required</p>
       </div>
-      <div class="showcase" role="img" aria-label="KeepBy Home with a seven-day calendar, alongside sample return and warranty reminders">
-        <div class="orbit"></div>
-        <div class="phone"><img src="home.png" width="1080" height="2424" alt="" fetchpriority="high"></div>
-        <div class="reminder return">
-          <svg viewBox="0 0 24 24"><path d="M4 10h11a5 5 0 0 1 0 10h-4M9 5l-5 5 5 5"/></svg>
-          <div>Return window<small>2 days left</small></div>
-        </div>
-        <div class="reminder warranty">
-          <svg viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zm-4 10 3 3 5-6"/></svg>
-          <div>Warranty saved<small>Covered for 1 year</small></div>
-        </div>
+      <div class="studio">
+        <fieldset>
+          <legend>Preview KeepBy</legend>
+          <input type="radio" name="screen" id="home" checked><label for="home">Home</label>
+          <input type="radio" name="screen" id="vault"><label for="vault">Vault</label>
+          <input type="radio" name="screen" id="insights"><label for="insights">Insights</label>
+          <div class="device">
+            <img src="/home.png" width="1080" height="2424" alt="Home showing five deadlines across the next seven days" fetchpriority="high">
+            <img src="/vault.png" width="1080" height="2424" alt="Vault with searchable purchases organized by category">
+            <img src="/monthly.png" width="1080" height="2424" alt="Insights comparing scheduled bills and subscriptions by month">
+          </div>
+        </fieldset>
       </div>
     </section>
-    <section id="features" class="wrap">
-      <h2>What you can track</h2>
-      <div class="features">
-        <div>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h11a5 5 0 0 1 0 10h-4M9 5l-5 5 5 5"/></svg>
-          <h3>Returns</h3>
-          <p>See how long you have to return a purchase. Get a reminder three days before the deadline and another the day before.</p>
-        </div>
-        <div>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zm-4 10 3 3 5-6"/></svg>
-          <h3>Warranties</h3>
-          <p>Keep receipts and serial numbers together. Get a heads-up before coverage ends and export a PDF for a claim.</p>
-        </div>
-        <div>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 8v1m0 3v1m0 3v1"/></svg>
-          <h3>Event tickets</h3>
-          <p>Turn a ticket screenshot into a calendar event. You choose where to save it without granting calendar access.</p>
-        </div>
-        <div>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m12 12 9-9m-4 4 3 3m-6 0 2 2"/></svg>
-          <h3>Temporary codes</h3>
-          <p>Copy a coupon, tracking number or Wi-Fi code with a tap. Clear expired screenshots when you’re done.</p>
-        </div>
+    <section id="features" class="wrap split">
+      <div><p class="kicker">Features</p><h2>What you can track.</h2></div>
+      <div class="list">
+        <details open>
+          <summary>Returns and warranties</summary>
+          <p>See how long you have to return an item. Keep a receipt with its serial number and get a reminder before coverage ends. You can also prepare a claim PDF by watching a rewarded ad.</p>
+        </details>
+        <details>
+          <summary>Bills and subscriptions</summary>
+          <p>Set a repeat schedule and an early alert. Add amounts to compare this month’s scheduled costs with last month’s, grouped by currency.</p>
+        </details>
+        <details>
+          <summary>Tickets and temporary codes</summary>
+          <p>Save event dates and find a coupon or code in Vault. Review expired screenshots in Cleanup when you’re finished with them.</p>
+        </details>
+        <details>
+          <summary>Widgets and reminders</summary>
+          <p>Check today’s deadlines, the next seven days or upcoming payments from your home screen. Snooze an alert or mark it done from the notification.</p>
+        </details>
+        <details>
+          <summary>Optional automation</summary>
+          <p>Choose a folder to check for new documents or save clear dates from shared files. Turn on reminders separately. You can also send new dates and categories to a calendar you choose.</p>
+        </details>
       </div>
     </section>
-    <section class="guide wrap" id="guide">
-      <h2>How it works</h2>
+    <section class="wrap" id="guide">
+      <p class="kicker">How it works</p>
+      <h2>From receipt to reminder.</h2>
       <ol>
-        <li><h3>Add a receipt</h3><p>Scan a paper bill, share a screenshot or import a PDF. If you already know the date, use Quick Add.</p></li>
-        <li><h3>Check the details</h3><p>KeepBy reads the document on your device. Review the dates, amounts and codes before you save.</p></li>
-        <li><h3>Plan your week</h3><p>See upcoming deadlines on Home or in a widget. Set reminders and review expired items in Cleanup.</p></li>
+        <li><h3>Add a document</h3><p>Tap + to scan a receipt or import a screenshot or PDF. Use Quick add if you already know the date.</p></li>
+        <li><h3>Confirm the date</h3><p>Review the suggested deadline and amount. Check the store’s return terms before you save.</p></li>
+        <li><h3>Choose an alert</h3><p>Decide how early to get a reminder. Check the week on Home or open the calendar to look further ahead.</p></li>
       </ol>
+      <a class="textlink" href="/privacy.html">How KeepBy handles your data <span aria-hidden="true">→</span></a>
     </section>
   </main>
   <footer class="wrap">
-    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">KeepBy</a>
+    <a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">KeepBy</a>
     <nav aria-label="Resources">
-      <a href="privacy.html">Privacy policy</a>
-      <a href="retailers.json">Retailer defaults (JSON)</a>
-      <a href="app-ads.txt">app-ads.txt</a>
+      <a href="/privacy.html">Privacy policy</a>
+      <a href="/retailers.json">Retailer defaults (JSON)</a>
+      <a href="/app-ads.txt">app-ads.txt</a>
     </nav>
     <small>KeepBy is an independent Android app and is not affiliated with Google or Samsung.</small>
   </footer>

@@ -30,6 +30,7 @@ class CaptureRepository(
     private val prefsStore: UserPrefsStore,
     private val retailerRulesRemote: RetailerRulesRemoteSource,
     private val clock: ClockProvider,
+    private val onCreated: suspend (List<CaptureEntity>) -> Unit = {},
     private val onDeadlineChanged: () -> Unit,
 ) {
     fun observeActiveVault(): Flow<List<CaptureEntity>> = database.captureDao().observeActiveVault()
@@ -71,6 +72,7 @@ class CaptureRepository(
     suspend fun save(entity: CaptureEntity) {
         val previous = getById(entity.id) ?: return
         val changed = previous.expiryEpochMs != entity.expiryEpochMs || previous.category != entity.category ||
+            previous.eventStartEpochMs != entity.eventStartEpochMs ||
             previous.schedule() != entity.schedule() || previous.leadDays != entity.leadDays
         val next = if (changed) {
             val category = CaptureCategory.valueOf(entity.category)
@@ -125,6 +127,7 @@ class CaptureRepository(
         }
         database.captureDao().upsertAll(entities)
         onDeadlineChanged()
+        onCreated(entities)
         try {
             prefsStore.setOnboardingCompleted(true)
         } catch (_: java.io.IOException) {
@@ -142,8 +145,9 @@ class CaptureRepository(
         val rule = retailerRuleHints().firstOrNull { it.displayName.equals(existing.vendor, ignoreCase = true) }
         val months = rule?.warrantyMonths?.takeIf { it > 0 } ?: prefsStore.snapshot().defaultWarrantyMonths
         val purchase = existing.purchaseEpochMs ?: existing.createdAtEpochMs
-        val expiry = java.time.Instant.ofEpochMilli(purchase).atZone(java.time.ZoneId.systemDefault())
-            .plusMonths(months.toLong()).toInstant().toEpochMilli()
+        val zone = java.time.ZoneId.systemDefault()
+        val end = java.time.Instant.ofEpochMilli(purchase).atZone(zone).toLocalDate().plusMonths(months.toLong())
+        val expiry = DeadlinePolicy.manualDeadline(end, null, zone)
         save(existing.copy(
             category = CaptureCategory.WARRANTY.name,
             expiryEpochMs = expiry,

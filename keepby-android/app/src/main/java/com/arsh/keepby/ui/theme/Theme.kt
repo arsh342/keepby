@@ -27,6 +27,10 @@ object KeepByColors {
     // Week card colors stay bright against both canvas tones.
     val InkBlue = Color(0xFF183FA9)
     val Paper = Color(0xFFFFFFFF)
+    val SwitchThumb = Color(0xFFFAFAFA)
+    val SwitchOffLight = Color(0xFFC4C4C8)
+    val SliderInactiveLight = Color(0xFFD8D8DC)
+    val InactiveTrackDark = Color(0xFF848487)
 
     // One UI primary (same blue in both modes)
     val PrimaryLight = Color(0xFF225FDB)
@@ -302,6 +306,15 @@ fun KeepByTheme(
 }
 
 object KeepByThemeTokens {
+    val switchOff: Color
+        @Composable get() = if (MaterialTheme.colorScheme.surface == KeepByColors.SurfaceDark)
+            KeepByColors.InactiveTrackDark else KeepByColors.SwitchOffLight
+    val sliderInactive: Color
+        @Composable get() = if (MaterialTheme.colorScheme.surface == KeepByColors.SurfaceDark)
+            KeepByColors.InactiveTrackDark else KeepByColors.SliderInactiveLight
+
+    val touchTarget = 48.dp
+    val sectionGap = 12.dp
     val pageMargin = 12.dp
     val link: Color
         @Composable get() = if (MaterialTheme.colorScheme.surface == KeepByColors.SurfaceDark)

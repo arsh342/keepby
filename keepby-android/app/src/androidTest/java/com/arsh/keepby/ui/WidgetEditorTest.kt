@@ -20,6 +20,8 @@ class WidgetEditorTest {
         } }
         compose.onNodeWithText("Payments").performScrollTo().performClick()
         compose.onNodeWithText("Compact").performScrollTo().performClick()
+        compose.onNodeWithText("Week strip").performScrollTo().performClick()
+        compose.onNodeWithText("Compact").performScrollTo().performClick()
         compose.onNodeWithText("Night").performScrollTo().performClick()
         val sliders = compose.onAllNodes(hasProgressBarRangeInfo(
             androidx.compose.ui.semantics.ProgressBarRangeInfo(0f, 0f..100f, 19)))

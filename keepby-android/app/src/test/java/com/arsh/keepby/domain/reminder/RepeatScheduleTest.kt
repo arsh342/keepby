@@ -3,7 +3,7 @@ package com.arsh.keepby.domain.reminder
 import com.arsh.keepby.core.model.*
 import com.arsh.keepby.ui.capture.DeadlineOptions
 import com.arsh.keepby.ui.capture.ManualEntry
-import com.arsh.keepby.ui.home.agendaFor
+import com.arsh.keepby.domain.reminder.agendaFor
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test

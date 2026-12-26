@@ -1,5 +1,6 @@
 package com.arsh.keepby.core.util
 
+import com.arsh.keepby.R
 import com.arsh.keepby.core.model.CaptureCategory
 import com.arsh.keepby.core.model.CaptureStatus
 import com.arsh.keepby.core.model.UrgencyLevel
@@ -49,9 +50,11 @@ object Formatters {
         category: CaptureCategory,
         status: CaptureStatus,
         zoneId: ZoneId = ZoneId.systemDefault(),
+        resources: android.content.res.Resources? = null,
     ): String {
+        fun text(id: Int, english: String, vararg args: Any) = resources?.getString(id, *args) ?: english
         if (expiryEpochMs == null) {
-            return if (status == CaptureStatus.PROTECTED_WARRANTY) "Protected" else "No date"
+            return if (status == CaptureStatus.PROTECTED_WARRANTY) text(R.string.protected_label, "Protected") else text(R.string.no_date, "No date")
         }
         val today = Instant.ofEpochMilli(nowEpochMs).atZone(zoneId).toLocalDate()
         val target = Instant.ofEpochMilli(expiryEpochMs).atZone(zoneId).toLocalDate()
@@ -59,16 +62,11 @@ object Formatters {
         val diffDays = ChronoUnit.DAYS.between(today, target)
 
         return when {
-            status == CaptureStatus.PROTECTED_WARRANTY && diffDays > 30 -> {
-                val months = (diffDays / 30L).coerceAtLeast(1L)
-                "$months mo"
-            }
-            diffHours < 0L -> if (diffDays < 0L) "Expired" else "Ended"
-            diffHours < 24L -> "${diffHours.coerceAtLeast(1L)}h left"
-            diffDays == 0L -> "Today"
-            diffDays == 1L -> "1d left"
-            diffDays <= 60L -> "${diffDays}d left"
-            category == CaptureCategory.WARRANTY -> "${diffDays / 30L} mo"
+            expiryEpochMs <= nowEpochMs -> if (diffDays < 0L) text(R.string.expired_label, "Expired") else text(R.string.ended_label, "Ended")
+            category == CaptureCategory.WARRANTY -> if (diffDays == 0L) text(R.string.ends_today, "Ends today") else text(R.string.days_left, "${diffDays}d left", diffDays)
+            diffHours < 24L -> text(R.string.hours_left, "${diffHours.coerceAtLeast(1L)}h left", diffHours.coerceAtLeast(1L))
+            diffDays == 0L -> text(R.string.today, "Today")
+            diffDays <= 60L -> text(R.string.days_left, "${diffDays}d left", diffDays)
             else -> target.format(DAY_MONTH_FMT)
         }
     }

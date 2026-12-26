@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.TimeUnit
@@ -77,8 +78,9 @@ class AlertScheduler(
         const val UNIQUE_DAILY_SWEEP = "keepby_daily_expiry_sweep"
         const val STAGE_RETURN_72H = 0x01
         const val STAGE_RETURN_24H = 0x02
-        const val STAGE_WARRANTY_14D = 0x04
+        const val STAGE_WARRANTY = 0x04
         const val STAGE_EVENT_24H = 0x08
+        const val STAGE_DONE = 0x40
         const val STAGE_CUSTOM = 0x20
         const val STAGE_EXPIRED_PURGE = 0x10
     }
@@ -90,7 +92,7 @@ class ExpirySweepWorker(
 ) : CoroutineWorker(appContext, params) {
     // A save or permission change can enqueue a sweep while periodic work is running.
     // Serialize the read/post/mark sequence in KeepBy's single application process.
-    private companion object {
+    internal companion object {
         val sweepMutex = Mutex()
     }
 
@@ -115,10 +117,10 @@ class ExpirySweepWorker(
                 .getOrDefault(CaptureStatus.ACTIVE)
             val nextStatus = DeadlinePolicy.status(category, expiry, now)
             var stageMask = entity.reminderStageSent
-            val stage = if (category.customAlert) {
+            val stage = if (entity.leadDays == -1) 0 else if (category.customAlert) {
                 if (reminderDue(expiry, now, entity.leadDays ?: 1)) AlertScheduler.STAGE_CUSTOM else 0
-            } else DeadlinePolicy.stage(category, expiry, entity.eventStartEpochMs, now)
-            if (stage != 0 && stageMask and stage == 0) {
+            } else DeadlinePolicy.stage(category, expiry, entity.eventStartEpochMs, now, prefs.warrantyLead)
+            if (stage != 0 && stageMask and (stage or AlertScheduler.STAGE_DONE) == 0) {
                 val date = Formatters.formatShortDate(expiry)
                 val (title, body) = when (stage) {
                     AlertScheduler.STAGE_CUSTOM -> when (category) {
@@ -127,7 +129,7 @@ class ExpirySweepWorker(
                         CaptureCategory.COUPON -> "Coupon reminder" to "Use by $date."
                         else -> "Reminder" to "Due on $date."
                     }
-                    AlertScheduler.STAGE_WARRANTY_14D -> "Warranty ending soon" to "Expires on $date."
+                    AlertScheduler.STAGE_WARRANTY -> "Warranty ending soon" to "Expires on $date."
                     AlertScheduler.STAGE_EVENT_24H -> "Upcoming event" to "Your ticket is ready in KeepBy."
                     AlertScheduler.STAGE_RETURN_24H -> "Final 24h" to "Return window closes $date."
                     else -> "Closing in 3 days" to "Return window closes $date."
@@ -137,13 +139,15 @@ class ExpirySweepWorker(
                         abs(entity.id.hashCode()), entity.id,
                         if (locked) "KeepBy reminder" else "$title: ${entity.title}",
                         if (locked) "Unlock KeepBy to view details" else body,
+                        requireNotNull(DeadlinePolicy.alertDeadline(expiry, entity.eventStartEpochMs)),
+                        stage, if (locked) 0 else prefs.snoozeHours,
                     )
                 }
                 if (posted) {
                     stageMask = stageMask or stage
                 }
             }
-            if (entity.triageAfterMs == null) {
+            if (entity.triageAfterMs == null && stageMask and AlertScheduler.STAGE_DONE == 0) {
                 when (nextStatus) {
                     CaptureStatus.EXPIRING_SOON -> expiringCount++
                     CaptureStatus.EXPIRED, CaptureStatus.PURGE_QUEUED -> {
@@ -159,6 +163,22 @@ class ExpirySweepWorker(
             }
         }
 
+        if (DigestSchedule.weeklyDue(now, prefs.weeklyDay, prefs.digestHour, prefs.digestMinute, prefs.lastWeekly)) {
+            val completed = captures.filter { it.reminderStageSent and AlertScheduler.STAGE_DONE != 0 }
+                .associate { it.id to it.expiryEpochMs }
+            val agenda = agendaFor(repo.observeActiveSummaries().first(), now)
+            val counts = agenda.days.map { day ->
+                agenda.deadlines[day].orEmpty().count { item -> item.id !in completed || completed[item.id] != item.expiryEpochMs }
+            }
+            val total = counts.sum()
+            val today = counts.first()
+            val posted = total > 0 && container.prefsStore.withLockSetting { locked ->
+                notifier.postDailyDigest("Next 7 days",
+                    if (locked) "Unlock KeepBy to view details" else "$total due · $today today",
+                    NotificationHelper.ROUTE_HOME, NotificationHelper.WEEKLY_NOTIFICATION_ID)
+            }
+            if (posted) container.prefsStore.markWeekly(DigestSchedule.todayKey(now))
+        }
         val digestDue = prefs.digestEnabled &&
             (expiringCount > 0 || expiredCount > 0) &&
             DigestSchedule.isDigestDue(

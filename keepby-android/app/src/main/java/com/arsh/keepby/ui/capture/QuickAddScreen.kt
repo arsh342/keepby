@@ -1,5 +1,10 @@
 package com.arsh.keepby.ui.capture
 
+import com.arsh.keepby.ui.components.KeepByDateDialog
+import com.arsh.keepby.ui.components.KeepByDialog
+import com.arsh.keepby.ui.components.labelRes
+import com.arsh.keepby.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -49,22 +54,22 @@ internal fun QuickAddScreen(
                 .padding(horizontal = KeepByThemeTokens.pageMargin),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            PageHeading("Quick add", leading = { BackButton(onBack, enabled = !busy) })
-            ChoiceRow("Category", category, CaptureCategory.entries.map { it to it.displayLabel },
+            PageHeading(stringResource(R.string.quick_add), leading = { BackButton(onBack, enabled = !busy) })
+            ChoiceRow(stringResource(R.string.category), category, CaptureCategory.entries.map { it to stringResource(it.labelRes) },
                 enabled = !busy) { category = it }
             Surface(shape = MaterialTheme.shapes.large) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
                     if (category.customAlert) {
                         Text(when (category) {
-                            CaptureCategory.BILL -> "Bill due date"
-                            CaptureCategory.SUBSCRIPTION -> "Subscription renewal"
-                            CaptureCategory.COUPON -> "Coupon expiry"
-                            else -> "Reminder"
+                            CaptureCategory.BILL -> stringResource(R.string.bill_due)
+                            CaptureCategory.SUBSCRIPTION -> stringResource(R.string.subscription_due)
+                            CaptureCategory.COUPON -> stringResource(R.string.coupon_due)
+                            else -> stringResource(R.string.cat_reminder)
                         }, style = MaterialTheme.typography.titleLarge)
                     }
-                    KeepByField(title, { title = it }, { Text("Title") }, Modifier.fillMaxWidth(), singleLine = true)
+                    KeepByField(title, { title = it }, { Text(stringResource(R.string.title_field)) }, Modifier.fillMaxWidth(), singleLine = true)
                     if (category.acceptsCode) {
-                        KeepByField(code, { code = it }, { Text("Code (optional)") }, Modifier.fillMaxWidth(), singleLine = true)
+                        KeepByField(code, { code = it }, { Text(stringResource(R.string.optional_code)) }, Modifier.fillMaxWidth(), singleLine = true)
                     }
                     KeepBySecondaryButton({ pickingDay = true }, Modifier.fillMaxWidth(), enabled = !busy) {
                         Icon(KeepByIcons.CalendarAdd, null)
@@ -73,51 +78,48 @@ internal fun QuickAddScreen(
                     }
                     if (category == CaptureCategory.EVENT_TICKET) {
                         KeepBySecondaryButton({ pickingTime = true }, Modifier.fillMaxWidth(), enabled = !busy) {
-                            Text("Starts at " + time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)))
+                            Text(stringResource(R.string.starts_at, time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))))
                         }
                     } else if (category.customAlert) {
                         ScheduleFields(category, options) { options = it }
-                    } else {
-                        Text("Valid through the end of this day.", style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
             if (state == SaveState.Failed || state == SaveState.Past) {
-                Text(if (state == SaveState.Past) "Choose a future deadline." else "Couldn’t save. Please try again.",
+                Text(if (state == SaveState.Past) stringResource(R.string.future_deadline) else stringResource(R.string.save_error),
                     color = MaterialTheme.colorScheme.error)
             }
             KeepByButton(
                 onClick = { onSave(ManualEntry(title, category, date, time, code, options)) },
                 enabled = title.isNotBlank() && options.valid(category) && !busy,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (busy) "Saving…" else "Save deadline") }
+            ) { Text(if (busy) stringResource(R.string.saving) else stringResource(R.string.save_deadline)) }
         }
     }
     if (pickingDay) {
         val picker = rememberDatePickerState(initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-        DatePickerDialog(
+        KeepByDateDialog(
             onDismissRequest = { pickingDay = false },
             confirmButton = {
                 TextButton(onClick = {
                     picker.selectedDateMillis?.let { day = it / 86_400_000L }
                     pickingDay = false
-                }, enabled = picker.selectedDateMillis != null) { Text("Done") }
+                }, enabled = picker.selectedDateMillis != null) { Text(stringResource(R.string.done)) }
             },
-            dismissButton = { TextButton(onClick = { pickingDay = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pickingDay = false }) { Text(stringResource(R.string.cancel)) } },
         ) { DatePicker(picker) }
     }
     if (pickingTime) {
         val picker = rememberTimePickerState(initialHour = time.hour, initialMinute = time.minute)
-        AlertDialog(
+        KeepByDialog(
             onDismissRequest = { pickingTime = false },
-            title = { Text("Event start") },
+            title = { Text(stringResource(R.string.event_start)) },
             text = { TimeInput(picker) },
             confirmButton = { TextButton(onClick = {
                 minutes = picker.hour * 60 + picker.minute
                 pickingTime = false
-            }) { Text("Done") } },
-            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text("Cancel") } },
+            }) { Text(stringResource(R.string.done)) } },
+            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.arsh.keepby.ui.capture
 
+import com.arsh.keepby.ui.components.KeepByDateDialog
+import com.arsh.keepby.ui.components.labelRes
 import com.arsh.keepby.ui.components.screenEdges
 import com.arsh.keepby.domain.reminder.DeadlinePolicy
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.arsh.keepby.ui.components.KeepByButton
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,11 +77,18 @@ internal fun CaptureReviewScreen(
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
 
+            val count = state.drafts.size
+            Box(Modifier.padding(top = edges.calculateTopPadding() + 8.dp)
+                .padding(horizontal = KeepByThemeTokens.pageMargin)) {
+                PageHeading(
+                    title = if (count > 1) "Review $count items" else "Review details",
+                    leading = { BackButton(onCancelAll, enabled = !state.saving && !state.isProcessing) },
+                )
+            }
             state.errorMessage?.let { err ->
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = edges.calculateTopPadding() + 64.dp)
                         .padding(horizontal = KeepByThemeTokens.pageMargin, vertical = 8.dp),
                     color = KeepByThemeTokens.semantics.urgent.container,
                     shape = MaterialTheme.shapes.medium,
@@ -105,13 +113,9 @@ internal fun CaptureReviewScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(start = KeepByThemeTokens.pageMargin, end = KeepByThemeTokens.pageMargin, top = if (state.errorMessage == null) edges.calculateTopPadding() + 72.dp else 8.dp, bottom = 16.dp),
+                    contentPadding = PaddingValues(start = KeepByThemeTokens.pageMargin, end = KeepByThemeTokens.pageMargin, top = 8.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    item {
-                        val count = state.drafts.size
-                        PageHeading(if (count > 1) "Review $count items" else "Review details")
-                    }
                     items(state.drafts, key = { it.id }) { draft ->
                         DraftEditorCard(
                             draft = draft,
@@ -119,7 +123,7 @@ internal fun CaptureReviewScreen(
                             options = state.options[draft.id],
                             onOptionsChanged = { onOptionsChanged(draft.id, it) },
                             onUpdate = { transform -> onUpdateDraft(draft.id, transform) },
-                            onPickExpiryDate = { datePickerTarget = draft.id to draft.parsed.expiryEpochMs },
+                            onPickExpiryDate = { datePickerTarget = draft.id to (draft.parsed.eventStartEpochMs ?: draft.parsed.expiryEpochMs) },
                             onDiscard = { onDiscardDraft(draft.id) },
                         )
                     }
@@ -140,30 +144,25 @@ internal fun CaptureReviewScreen(
                             onClick = onCancelAll, enabled = !state.saving,
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 48.dp),
+                                .heightIn(min = KeepByThemeTokens.touchTarget),
                         ) {
-                            Text("Discard")
+                            Text(stringResource(R.string.discard))
                         }
                         KeepByButton(
                             onClick = onSaveAll,
                             enabled = state.canSave,
                             modifier = Modifier
                                 .weight(1.5f)
-                                .heightIn(min = 48.dp),
+                                .heightIn(min = KeepByThemeTokens.touchTarget),
                         ) {
                             Text(
-                                if (state.drafts.size > 1) "Save ${state.drafts.size} deadlines" else "Save deadline",
+                                if (state.drafts.size > 1) "Save ${state.drafts.size} deadlines" else stringResource(R.string.save_deadline),
                             )
                         }
                     }
                 }
             }
         }
-
-
-        BackButton(onClick = onCancelAll, enabled = !state.saving && !state.isProcessing,
-            modifier = Modifier.align(Alignment.TopStart)
-                .padding(start = KeepByThemeTokens.pageMargin, top = edges.calculateTopPadding() + 8.dp))
 
         if (state.isProcessing || state.saving) {
             OcrLoadingOverlay(
@@ -176,24 +175,26 @@ internal fun CaptureReviewScreen(
 
     datePickerTarget?.let { (draftId, initialMs) ->
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = DeadlinePolicy.pickerDay(initialMs))
-        DatePickerDialog(
+        KeepByDateDialog(
             onDismissRequest = { datePickerTarget = null },
             confirmButton = {
                 TextButton(
                     onClick = {
                         pickerState.selectedDateMillis?.let { chosen ->
                             onUpdateDraft(draftId) { d ->
-                                val ms = if (d.parsed.category.customAlert) DeadlinePolicy.moveManualDeadline(chosen, null)
-                                    else DeadlinePolicy.localDay(chosen)
-                                d.copy(parsed = d.parsed.copy(expiryEpochMs = ms))
+                                val dates = DeadlinePolicy.pickedImportDates(chosen, d.parsed.category)
+                                d.copy(manualDeadline = true, parsed = d.parsed.copy(
+                                    expiryEpochMs = dates.expiry, eventStartEpochMs = dates.eventStart,
+                                    verifiedDeadline = false, deadlineHint = null,
+                                ))
                             }
                         }
                         datePickerTarget = null
                     },
-                ) { Text("Set date") }
+                ) { Text(stringResource(R.string.set_date)) }
             },
             dismissButton = {
-                TextButton(onClick = { datePickerTarget = null }) { Text("Cancel") }
+                TextButton(onClick = { datePickerTarget = null }) { Text(stringResource(R.string.cancel)) }
             },
         ) {
             DatePicker(state = pickerState)
@@ -265,14 +266,14 @@ private fun DraftEditorCard(
                 }
             }
 
-            ChoiceRow("Category", parsed.category,
-                CaptureCategory.entries.filterNot { it == CaptureCategory.REMINDER && it != parsed.category }.map { it to it.displayLabel }
+            ChoiceRow(stringResource(R.string.category), parsed.category,
+                CaptureCategory.entries.filterNot { it == CaptureCategory.REMINDER && it != parsed.category }.map { it to stringResource(it.labelRes) }
             ) { category -> onUpdate { it.copy(parsed = it.parsed.copy(category = category)) } }
 
             KeepByField(
                 value = parsed.title,
                 onValueChange = { v -> onUpdate { d -> d.copy(parsed = d.parsed.copy(title = v)) } },
-                label = { Text("Title") },
+                label = { Text(stringResource(R.string.title_field)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -281,7 +282,7 @@ private fun DraftEditorCard(
                 KeepByField(
                     value = parsed.vendor.orEmpty(),
                     onValueChange = { v -> onUpdate { d -> d.copy(parsed = d.parsed.copy(vendor = v)) } },
-                    label = { Text("Vendor") },
+                    label = { Text(stringResource(R.string.vendor)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -309,12 +310,12 @@ private fun DraftEditorCard(
                 onClick = onPickExpiryDate,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp),
+                    .heightIn(min = KeepByThemeTokens.touchTarget),
             ) {
                 Icon(KeepByIcons.CalendarAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.padding(start = 6.dp))
                 Text(
-                    "Deadline: ${parsed.expiryEpochMs?.let { Formatters.formatShortDate(it) } ?: "Set date"}",
+                    "Deadline: ${(parsed.eventStartEpochMs ?: parsed.expiryEpochMs)?.let { Formatters.formatShortDate(it) } ?: stringResource(R.string.set_date)}",
                 )
             }
 

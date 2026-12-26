@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.navigation
 
+import com.arsh.keepby.ui.components.KeepByDialog
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
@@ -46,7 +47,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import com.arsh.keepby.ui.components.KeepByButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -161,15 +161,7 @@ fun KeepByNavHost(
     })
     LaunchedEffect(container.repository) { container.repository.seedRetailerRulesIfEmpty() }
     val captureVm: CaptureViewModel = viewModel(factory = simpleFactory {
-        CaptureViewModel(
-            repository = container.repository,
-            mediaStore = container.mediaStore,
-            ocrEngine = container.ocrEngine,
-            pdfRasterizer = container.pdfRasterizer,
-            parser = container.captureParser,
-            prefsStore = container.prefsStore,
-            clock = container.clock,
-        )
+        CaptureViewModel(container)
     })
     val settingsVm: SettingsViewModel = viewModel(factory = simpleFactory {
         SettingsViewModel(container.repository, container.prefsStore, container.alertScheduler)
@@ -301,6 +293,7 @@ fun KeepByNavHost(
             if (first && Build.VERSION.SDK_INT >= 33 && !container.notificationHelper.canPostNotifications()) {
                 showReminderOffer = true
             } else {
+                activity?.let { com.arsh.keepby.ui.settings.PlayFeedback.afterSave(it) }
                 snackbarHostState.showSnackbar("Saved to Vault")
             }
         }
@@ -316,17 +309,30 @@ fun KeepByNavHost(
         )
     }
 
+    LaunchedEffect(captureState.automaticallySaved) {
+        if (captureState.automaticallySaved) {
+            captureVm.consumeAutomaticSave()
+            navController.navigate(Route.Home) { popUpTo<Route.Home> { inclusive = true } }
+            android.widget.Toast.makeText(container.appContext, "Saved to KeepBy", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     // Consume subsequent ACTION_SEND intents (singleTop)
-    LaunchedEffect(pendingIngest) {
+    LaunchedEffect(pendingIngest, captureState.isProcessing, captureState.saving, captureState.automaticallySaved) {
+        if (captureState.isProcessing || captureState.saving || captureState.automaticallySaved) return@LaunchedEffect
         val batch = container.pendingIngestQueue.consume() ?: return@LaunchedEffect
         captureVm.ingestBatch(batch.uris, batch.source)
-        navController.navigate(Route.CaptureReview)
+        navController.navigate(Route.CaptureReview) { launchSingleTop = true }
     }
 
     // Consume notification deep-link extras
     LaunchedEffect(pendingDeepLink) {
         val target = container.pendingDeepLink.consume() ?: return@LaunchedEffect
         when (target.route) {
+            NotificationHelper.ROUTE_ADD -> navController.navigate(Route.QuickAdd())
+            NotificationHelper.ROUTE_CALENDAR -> navController.navigate(Route.Calendar)
+            NotificationHelper.ROUTE_VAULT -> { vaultVm.reset(); navController.navigate(Route.Vault) }
+            NotificationHelper.ROUTE_INSIGHTS -> navController.navigate(Route.Insights)
             NotificationHelper.ROUTE_HOME -> navController.navigate(Route.Home) { popUpTo<Route.Home> { inclusive = true } }
             NotificationHelper.ROUTE_TRIAGE -> navController.navigate(Route.Triage)
             NotificationHelper.ROUTE_DETAIL -> target.captureId?.let { id ->
@@ -338,12 +344,12 @@ fun KeepByNavHost(
 
     // Batch overflow (>5 free items) modal
     if (captureState.batchOverflowPendingUris.isNotEmpty()) {
-        AlertDialog(
+        KeepByDialog(
             onDismissRequest = { captureVm.dismissBatchOverflow() },
             title = { Text("Bulk import (${captureState.batchOverflowPendingUris.size} items)") },
             text = {
                 Text(
-                    "Free scans process up to 5 items per sweep. Process the first 5 now or watch a short video to unlock the full batch.",
+                    "Scan the first 5 free or watch a video to scan all.",
                 )
             },
             confirmButton = {
@@ -414,12 +420,13 @@ fun KeepByNavHost(
 
         val bannerAllowed = consent.allowed && sdkReady && !showReminderOffer && !showImportSheet
         val adBanner: @Composable () -> Unit = {
-            // On large screens keep the ad beside the rail. On phones clear both the pill and Vault FAB.
-            val clearance = if (isWide) 0.dp else if (onVault) 138.dp else 68.dp
-            val gutter = if (isWide) margin + (if (onVault) 128.dp else 64.dp) else 0.dp
+            // On large screens keep the ad beside the rail. On phones clear both the pill and add button.
+            val clearance = if (isWide) 0.dp else 138.dp
+            val gutter = if (isWide) margin + 128.dp else 0.dp
             if (maxHeight >= clearance + 216.dp) {
                 AdaptiveBannerSlot(
                     adUnitId = BuildConfig.AD_UNIT_BANNER,
+                    placement = if (onVault) "Vault · banner" else "Home · banner",
                     canRequestAds = bannerAllowed,
                     controlClearance = clearance,
                     modifier = Modifier.padding(horizontal = gutter),
@@ -458,9 +465,6 @@ fun KeepByNavHost(
                                 agenda = agenda,
                                 cleanupCount = triageState.queue.size,
                                 sideTabs = isWide,
-                                onScan = ::launchScannerOrFallback,
-                                onImport = { showImportSheet = true },
-                                onAdd = { navController.navigate(Route.QuickAdd()) },
                                 onStart = { navController.navigate(Route.QuickAdd(category = it.name)) },
                                 onSearch = { openVault(search = true) },
                                 onInsights = { navController.navigate(Route.Insights) },
@@ -491,7 +495,6 @@ fun KeepByNavHost(
                                         selectedDetailId = id
                                         if (!twoPane) navController.navigate(Route.Detail(id))
                                     },
-                                    onOpenImportSheet = { showImportSheet = true },
                                     adBanner = adBanner.takeIf { bannerAllowed },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -613,6 +616,7 @@ fun KeepByNavHost(
 
                         composable<Route.Settings> {
                             SettingsScreen(
+                                automationControls = { com.arsh.keepby.ui.settings.AutomationControls(container.automation) },
                                 onAppLock = onAppLock,
                                 backupControls = { com.arsh.keepby.ui.settings.BackupControls(transfer) },
                                 notificationHelper = container.notificationHelper,
@@ -622,6 +626,7 @@ fun KeepByNavHost(
                                 onSetThemeMode = settingsVm::setThemeMode,
                                 onSetReturnDays = settingsVm::setDefaultReturnDays,
                                 onSetWarrantyMonths = settingsVm::setDefaultWarrantyMonths,
+                                onReminderOptions = settingsVm::setReminderOptions,
                                 onSetDigestEnabled = settingsVm::setDigestEnabled,
                                 onSetDigestTime = settingsVm::setDigestTime,
                                 onRequestAddCustomRule = { name, days, months ->
@@ -656,21 +661,14 @@ fun KeepByNavHost(
 
                 SystemBarFades(Modifier.matchParentSize())
 
-                val showAdd = onVault && vaultState.items.isNotEmpty() && vaultState.query.isBlank()
+                val showAdd = onHome || (onVault && vaultState.query.isBlank() && (!twoPane || selectedDetailId == null))
                 if (showAdd && showTabs) {
-                    FloatingActionButton(
-                        onClick = {
-                            feedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            showImportSheet = true
-                        },
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        shape = CircleShape,
+                    AddButton(
                         modifier = Modifier.align(Alignment.BottomEnd)
-                            .padding(end = if (isWide) margin + 64.dp else margin, bottom = bottomInset + if (isWide) margin else 70.dp),
-                    ) {
-                        Icon(KeepByIcons.Add, stringResource(R.string.cd_scan_import))
-                    }
+                            .padding(end = if (isWide) margin + 64.dp else margin,
+                                bottom = bottomInset + if (isWide) margin else 70.dp),
+                        onClick = { showImportSheet = true },
+                    )
                 }
                 if (showTabs) {
                     val index = when {
@@ -721,25 +719,25 @@ fun KeepByNavHost(
                     .padding(start = 12.dp, end = 12.dp, bottom = 24.dp),
             ) {
                 Text(
-                    text = "Add to KeepBy",
+                    text = stringResource(R.string.cd_scan_import),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
                 )
                 if (isTopTab) {
-                    ImportOption("Quick add", "Enter a deadline by hand", KeepByIcons.Add, tones.event) {
+                    ImportOption(stringResource(R.string.quick_add), stringResource(R.string.enter_manually), KeepByIcons.Add, tones.event) {
                         showImportSheet = false
                         navController.navigate(Route.QuickAdd())
                     }
                 }
-                ImportOption("Scan a receipt", "Use your camera", KeepByIcons.DocumentScan, tones.safe) {
+                ImportOption(stringResource(R.string.scan_receipt), stringResource(R.string.use_camera), KeepByIcons.DocumentScan, tones.safe) {
                     launchScannerOrFallback()
                 }
-                ImportOption("Choose photos", "Pick screenshots or saved images", KeepByIcons.PhotoLibrary, tones.warranty) {
+                ImportOption(stringResource(R.string.photos), stringResource(R.string.pick_images), KeepByIcons.PhotoLibrary, tones.warranty) {
                     showImportSheet = false
                     pickingMedia = true
                     photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                ImportOption("Import a PDF", "Read the first two pages", KeepByIcons.PdfFile, tones.urgent) {
+                ImportOption(stringResource(R.string.import_pdf), stringResource(R.string.read_pages), KeepByIcons.PdfFile, tones.urgent) {
                     showImportSheet = false
                     pickingMedia = true
                     pdfPickerLauncher.launch(arrayOf("application/pdf"))
@@ -765,7 +763,6 @@ private fun CaptureDetailPane(
     if (captureId == null) {
         EmptyStateView(
             title = "Select a capture",
-            body = "Choose a receipt, warranty, ticket, or code to inspect details.",
             modifier = modifier,
         )
         return
@@ -783,12 +780,20 @@ private fun CaptureDetailPane(
         },
     )
     val state by detailVm.uiState.collectAsStateWithLifecycle()
+    var preview by remember(captureId) { mutableStateOf<File?>(null) }
+    preview?.let { file ->
+        com.arsh.keepby.ui.detail.ClaimPreview(file, close = { preview = null }) {
+            preview = null
+            onSharePdf(file)
+        }
+    }
+    val savedMessage = stringResource(R.string.saved)
     DetailScreen(
         state = state,
         showBackButton = showBackButton,
         onBack = onCleared,
         onSaveChanges = { updated ->
-            detailVm.saveChanges(updated) { scope.launch { snackbarHostState.showSnackbar("Saved") } }
+            detailVm.saveChanges(updated) { scope.launch { snackbarHostState.showSnackbar(savedMessage) } }
         },
         onPromoteWarranty = {
             detailVm.promoteToWarranty()
@@ -827,7 +832,7 @@ private fun CaptureDetailPane(
         onExportPdfClick = {
             onRequestPdfReward {
                 detailVm.exportClaimPdf(
-                    onReady = onSharePdf,
+                    onReady = { preview = it },
                     onError = { err -> scope.launch { snackbarHostState.showSnackbar(err) } },
                 )
             }
@@ -850,11 +855,28 @@ private inline fun <reified T : ViewModel> simpleFactory(crossinline create: () 
 
 @Composable
 internal fun ReminderOffer(onEnable: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    KeepByDialog(
         onDismissRequest = onDismiss,
         title = { Text("Get deadline reminders?") },
-        text = { Text("Saved to Vault. Get alerts before deadlines and a daily summary when something needs attention. You can change these in Settings.") },
+        text = { Text("Get deadline alerts and a daily summary when needed.") },
         confirmButton = { KeepByButton(onClick = onEnable) { Text("Continue") } },
         dismissButton = { KeepBySecondaryButton(onClick = onDismiss) { Text("Not now") } },
     )
+}
+
+@Composable
+internal fun AddButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val feedback = LocalHapticFeedback.current
+    FloatingActionButton(
+        onClick = {
+            feedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+            onClick()
+        },
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        shape = CircleShape,
+        modifier = modifier,
+    ) {
+        Icon(KeepByIcons.Add, stringResource(R.string.cd_scan_import))
+    }
 }

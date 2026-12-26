@@ -61,6 +61,13 @@ class SettingsViewModel(
         viewModelScope.launch { prefsStore.setDefaultWarrantyMonths(months) }
     }
 
+    fun setReminderOptions(day: Int, lead: Int, snooze: Int) {
+        viewModelScope.launch {
+            prefsStore.setReminderOptions(day, lead, snooze)
+            alertScheduler.triggerImmediateSweep()
+        }
+    }
+
     fun setDigestEnabled(enabled: Boolean) {
         viewModelScope.launch { prefsStore.setDigestEnabled(enabled) }
     }

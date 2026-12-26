@@ -29,6 +29,7 @@ androidxTestJunit = "1.2.1"
 espressoCore = "3.6.1"
 
 [libraries]
+google-play-review = { module = "com.google.android.play:review", version = "2.0.2" }
 androidx-exif = { module = "androidx.exifinterface:exifinterface", version = "1.4.2" }
 tink-android = { module = "com.google.crypto.tink:tink-android", version = "1.24.0" }
 androidx-biometric = { module = "androidx.biometric:biometric", version = "1.1.0" }

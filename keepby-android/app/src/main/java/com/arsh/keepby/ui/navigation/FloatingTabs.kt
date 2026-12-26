@@ -55,8 +55,8 @@ private val SideBarWidth = 56.dp
 private data class Tab(val label: Int, val icon: Int, val activeIcon: Int)
 
 private val destinations = listOf(
-    Tab(R.string.nav_inbox, OneUiR.drawable.ic_oui_home_outline, OneUiR.drawable.ic_oui_home),
-    Tab(R.string.nav_triage, R.drawable.ic_tab_list_outline, OneUiR.drawable.ic_oui_list),
+    Tab(R.string.nav_inbox, R.drawable.ic_tab_home_outline, OneUiR.drawable.ic_oui_home),
+    Tab(R.string.nav_triage, R.drawable.ic_tab_cleanup_outline, R.drawable.ic_tab_cleanup),
     Tab(R.string.nav_warranty, OneUiR.drawable.ic_oui_lock_outline, OneUiR.drawable.ic_oui_lock),
     Tab(R.string.nav_settings, OneUiR.drawable.ic_oui_settings_outline, OneUiR.drawable.ic_oui_settings),
 )

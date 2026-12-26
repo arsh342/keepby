@@ -47,16 +47,20 @@ class GettingStartedTest {
         var opened = false
         compose.setContent {
             KeepByTheme {
-                VaultScreen(VaultUiState(loading = false), searchRequested = false, sideTabs = false,
-                    onSearchFocused = {}, searchFocused = false, onFocusChange = {}, selectedCaptureId = null,
-                    onQueryChanged = {}, onSelectCategory = {}, onCaptureClick = {}, onOpenImportSheet = { opened = true },
-                    adBanner = { androidx.compose.material3.Text("Banner placeholder") })
+                androidx.compose.foundation.layout.Box {
+                    VaultScreen(VaultUiState(loading = false), searchRequested = false, sideTabs = false,
+                        onSearchFocused = {}, searchFocused = false, onFocusChange = {}, selectedCaptureId = null,
+                        onQueryChanged = {}, onSelectCategory = {}, onCaptureClick = {},
+                        adBanner = { androidx.compose.material3.Text("Banner placeholder") })
+                    com.arsh.keepby.ui.navigation.AddButton(androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.BottomEnd)) { opened = true }
+                }
             }
         }
         compose.onNodeWithText("Nothing saved yet").assertIsDisplayed()
         compose.onNodeWithText("Warranty").assertDoesNotExist()
         compose.onNodeWithText("Banner placeholder").assertDoesNotExist()
-        compose.onNodeWithText("Add to KeepBy").performScrollTo().performClick()
+        compose.onNodeWithText("Add to KeepBy").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Add to KeepBy").assertIsDisplayed().performClick()
         compose.runOnIdle { assertTrue(opened) }
     }
 
@@ -72,7 +76,7 @@ class GettingStartedTest {
             KeepByTheme {
                 VaultScreen(state.value, searchRequested = false, sideTabs = false, onSearchFocused = {},
                     searchFocused = focus.value, onFocusChange = {}, selectedCaptureId = detail.value,
-                    onQueryChanged = {}, onSelectCategory = {}, onCaptureClick = {}, onOpenImportSheet = {},
+                    onQueryChanged = {}, onSelectCategory = {}, onCaptureClick = {},
                     adBanner = { androidx.compose.material3.Text("Banner placeholder") })
             }
         }

@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.arsh.keepby.ui.theme.KeepByIcons
+import com.arsh.keepby.ui.theme.KeepByThemeTokens
 
 @Composable
 internal fun PageHeading(
@@ -39,7 +40,7 @@ internal fun PageHeading(
 
 @Composable
 internal fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    FilledIconButton(onClick = onClick, enabled = enabled, modifier = modifier.size(48.dp),
+    FilledIconButton(onClick = onClick, enabled = enabled, modifier = modifier.size(KeepByThemeTokens.touchTarget),
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,

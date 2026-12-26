@@ -1,5 +1,7 @@
 package com.arsh.keepby.ui.capture
 
+import com.arsh.keepby.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -10,6 +12,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.arsh.keepby.core.model.CaptureCategory
 import com.arsh.keepby.domain.reminder.RepeatUnit
+import com.arsh.keepby.ui.components.unitLabel
+import com.arsh.keepby.ui.components.scheduleLabel
 import com.arsh.keepby.ui.components.KeepByField
 import com.arsh.keepby.ui.components.KeepBySecondaryButton
 
@@ -18,41 +22,41 @@ internal fun ScheduleFields(category: CaptureCategory, value: DeadlineOptions, c
     if (category.tracksCost) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KeepByField(value.amount, { change(value.copy(amount = it)) },
-                { Text("Amount (optional)") }, Modifier.weight(1.7f), singleLine = true,
+                { Text(stringResource(R.string.amount)) }, Modifier.weight(1.7f), singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             KeepByField(value.currency, { change(value.copy(currency = it.trim().uppercase())) },
-                { Text("Currency") }, Modifier.weight(1f), singleLine = true)
+                { Text(stringResource(R.string.currency)) }, Modifier.weight(1f), singleLine = true)
         }
         if (value.amount.isNotBlank() && value.minor == null) {
-            Text("Enter an amount and a currency code such as INR or USD.", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.amount_error), color = MaterialTheme.colorScheme.error)
         }
     }
     if (category.canRepeat) {
-        ChoiceRow("Repeat", value.unit, listOf(null to "Never") + RepeatUnit.entries.map {
+        ChoiceRow(stringResource(R.string.repeat_label), value.unit, listOf(null to stringResource(R.string.never)) + RepeatUnit.entries.map {
             it to when (it) {
-                RepeatUnit.DAY -> "Daily"
-                RepeatUnit.WEEK -> "Weekly"
-                RepeatUnit.MONTH -> "Monthly"
-                RepeatUnit.YEAR -> "Yearly"
+                RepeatUnit.DAY -> stringResource(R.string.daily)
+                RepeatUnit.WEEK -> stringResource(R.string.weekly)
+                RepeatUnit.MONTH -> stringResource(R.string.monthly)
+                RepeatUnit.YEAR -> stringResource(R.string.yearly)
             }
         }, value.interval.toIntOrNull()?.takeIf { it > 1 && value.unit != null }?.let {
-            "Every $it ${value.unit?.label?.lowercase()}s"
+            value.unit?.scheduleLabel(it)
         }) { change(value.copy(unit = it, interval = "1")) }
         if (value.unit != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 KeepByField(value.interval, { if (it.all(Char::isDigit)) change(value.copy(interval = it)) },
-                    { Text("Every") }, Modifier.width(104.dp), singleLine = true,
+                    { Text(stringResource(R.string.every)) }, Modifier.width(104.dp), singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                Text(value.unit.label.lowercase() + if (value.interval == "1") "" else "s")
+                Text(value.unit.unitLabel(value.interval == "1"))
             }
             val valid = value.interval.toIntOrNull() in 1..365
-            Text(if (valid) "The date advances automatically after each deadline." else "Choose an interval from 1 to 365.",
+            Text(if (valid) stringResource(R.string.auto_update) else stringResource(R.string.interval_error),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (valid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
         }
     }
-    ChoiceRow("Alert", value.lead, listOf(-1 to "Off", 0 to "On the day", 1 to "1 day before",
-        2 to "2 days before", 3 to "3 days before", 7 to "1 week before", 14 to "2 weeks before")) {
+    ChoiceRow(stringResource(R.string.alert), value.lead, listOf(-1 to stringResource(R.string.off), 0 to stringResource(R.string.same_day), 1 to stringResource(R.string.before_day),
+        2 to stringResource(R.string.before_two), 3 to stringResource(R.string.before_three), 7 to stringResource(R.string.before_week), 14 to stringResource(R.string.before_weeks))) {
         change(value.copy(lead = it))
     }
 }

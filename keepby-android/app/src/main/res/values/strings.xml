@@ -1,9 +1,9 @@
 <resources>
-    <string name="app_name">KeepBy</string>
+    <string name="app_name" translatable="false">KeepBy</string>
     <string name="channel_deadlines_name">Return &amp; Warranty Deadlines</string>
-    <string name="channel_deadlines_desc">Alerts 72h and 24h before return windows close and 14 days before warranties end.</string>
-    <string name="channel_digest_name">Daily Purge Digest</string>
-    <string name="channel_digest_desc">Optional daily summary of expired screenshots and upcoming deadlines.</string>
+    <string name="channel_deadlines_desc">Return, warranty, event and scheduled reminders.</string>
+    <string name="channel_digest_name">Daily and weekly summaries</string>
+    <string name="channel_digest_desc">Optional summaries of expired items and upcoming deadlines.</string>
     <string name="nav_inbox">Home</string>
     <string name="nav_triage">Cleanup</string>
     <string name="nav_warranty">Vault</string>

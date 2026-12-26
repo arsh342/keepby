@@ -1,6 +1,11 @@
 package com.arsh.keepby.domain.ocr
 
 import android.content.Context
+import com.arsh.keepby.domain.automation.readReceipt
+import com.arsh.keepby.domain.automation.canAutomate
+import com.arsh.keepby.core.model.IngestSource
+import android.graphics.pdf.PdfDocument
+
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -21,6 +26,57 @@ import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 class DeadlineOcrTest {
+    @Test fun watchedPdfReadsSecondPageAndKeepsOriginal() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<com.arsh.keepby.KeepByApp>()
+        val file = java.io.File.createTempFile("sample-bill", ".pdf", app.cacheDir)
+        val future = LocalDate.now().year + 1
+        try {
+            val pdf = PdfDocument()
+            try {
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 32f }
+                listOf("Electricity bill", "Payment due 31 January $future").forEachIndexed { i, text ->
+                    val page = pdf.startPage(PdfDocument.PageInfo.Builder(720, 400, i + 1).create())
+                    page.canvas.drawText(text, 32f, 100f, paint)
+                    pdf.finishPage(page)
+                }
+                file.outputStream().use { pdf.writeTo(it) }
+            } finally { pdf.close() }
+            val draft = app.container.readReceipt(android.net.Uri.fromFile(file), IngestSource.WATCHED_FOLDER)
+            try {
+                assertEquals(CaptureCategory.BILL, draft.parsed.category)
+                org.junit.Assert.assertTrue(draft.ocrText, draft.parsed.canAutomate(System.currentTimeMillis()))
+            } finally {
+                app.container.mediaStore.deleteFile(draft.mediaPath)
+                app.container.mediaStore.deleteFile(draft.thumbnailPath)
+            }
+            org.junit.Assert.assertTrue(file.exists())
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test fun emptyAndUnreadableFilesDoNotLeaveCopiesOrRemoveSource() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<com.arsh.keepby.KeepByApp>()
+        val file = java.io.File.createTempFile("invalid-image", ".jpg", app.cacheDir)
+        val vault = java.io.File(app.filesDir, "captures")
+        fun copies() = vault.walkTopDown().filter { it.isFile }.map { it.path }.toSet()
+        val before = copies()
+        try {
+            for (bytes in listOf(byteArrayOf(), byteArrayOf(1, 2, 3))) {
+                file.writeBytes(bytes)
+                val result = runCatching {
+                    app.container.readReceipt(android.net.Uri.fromFile(file), IngestSource.WATCHED_FOLDER)
+                }
+                org.junit.Assert.assertTrue(result.isFailure)
+                assertEquals(before, copies())
+                assertEquals(0L, app.container.mediaStore.deleteFile(file.path))
+                org.junit.Assert.assertTrue(file.exists())
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test fun rotatedJpegIsUprightBeforeRecognition() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = java.io.File.createTempFile("rotation", ".jpg", context.cacheDir)

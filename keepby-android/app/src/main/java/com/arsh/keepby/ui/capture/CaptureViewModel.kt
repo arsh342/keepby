@@ -1,5 +1,7 @@
 package com.arsh.keepby.ui.capture
 
+import com.arsh.keepby.domain.automation.DuplicateIndex
+import java.util.Locale
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,13 +9,7 @@ import com.arsh.keepby.ads.AdController
 import com.arsh.keepby.core.model.CaptureCategory
 import com.arsh.keepby.core.model.CaptureDraft
 import com.arsh.keepby.core.model.IngestSource
-import com.arsh.keepby.core.time.ClockProvider
-import com.arsh.keepby.data.files.PrivateMediaStore
-import com.arsh.keepby.data.prefs.UserPrefsStore
-import com.arsh.keepby.data.repository.CaptureRepository
-import com.arsh.keepby.domain.ocr.MlKitOcrEngine
-import com.arsh.keepby.domain.ocr.PdfRasterizer
-import com.arsh.keepby.domain.parser.CaptureParser
+import com.arsh.keepby.domain.automation.readReceipt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,10 +18,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.Locale
 
 internal data class CaptureReviewUiState(
     val options: Map<String, DeadlineOptions> = emptyMap(),
@@ -37,6 +29,7 @@ internal data class CaptureReviewUiState(
     val batchOverflowPendingUris: List<Uri> = emptyList(),
     val pendingSource: IngestSource = IngestSource.PHOTO_PICKER,
     val errorMessage: String? = null,
+    val automaticallySaved: Boolean = false,
     val savedSuccessfully: Boolean = false,
     val saving: Boolean = false,
     val duplicates: Map<String, String> = emptyMap(),
@@ -47,15 +40,10 @@ internal data class CaptureReviewUiState(
     }
 }
 
-internal class CaptureViewModel(
-    private val repository: CaptureRepository,
-    private val mediaStore: PrivateMediaStore,
-    private val ocrEngine: MlKitOcrEngine,
-    private val pdfRasterizer: PdfRasterizer,
-    private val parser: CaptureParser,
-    private val prefsStore: UserPrefsStore,
-    private val clock: ClockProvider,
-) : ViewModel() {
+internal class CaptureViewModel(private val container: com.arsh.keepby.core.di.AppContainer) : ViewModel() {
+    private val repository = container.repository
+    private val mediaStore = container.mediaStore
+    private val clock = container.clock
     private var duplicateIndex = DuplicateIndex(emptyList())
     private val _uiState = MutableStateFlow(CaptureReviewUiState())
     val uiState: StateFlow<CaptureReviewUiState> = _uiState.asStateFlow()
@@ -84,83 +72,25 @@ internal class CaptureViewModel(
         }
 
         viewModelScope.launch(Dispatchers.Default) {
-            val prefs = prefsStore.snapshot()
-            val rules = repository.retailerRuleHints()
             duplicateIndex = DuplicateIndex(repository.observeActiveVault().first())
-            val nowMs = clock.nowEpochMs()
-            val locale = Locale.getDefault()
             val newDrafts = mutableListOf<CaptureDraft>()
             var lastError: String? = null
 
             uris.forEachIndexed { index, uri ->
                 _uiState.update { it.copy(processedCount = index) }
-                var path: String? = null
-                var thumbPath: String? = null
                 try {
-                    val imported = mediaStore.importUri(uri)
-                    path = imported.path
-                    thumbPath = imported.thumbnailPath
-                    val ocrText = if (imported.mimeType.contains("pdf", ignoreCase = true)) {
-                        val bitmaps = pdfRasterizer.renderPages(File(imported.path), maxPages = 2)
-                        try {
-                            bitmaps.firstOrNull()?.let { firstPage ->
-                                thumbPath = mediaStore.saveBitmapThumbnail(firstPage, imported.id)
-                            }
-                            buildString {
-                                bitmaps.forEachIndexed { pageIndex, bmp ->
-                                    if (pageIndex > 0) append('\n')
-                                    append(ocrEngine.recognize(bmp))
-                                }
-                            }
-                        } finally {
-                            bitmaps.forEach { if (!it.isRecycled) it.recycle() }
-                        }
-                    } else {
-                        val bmp = withContext(Dispatchers.IO) {
-                            mediaStore.decodeBoundedBitmap(imported.path, maxSidePx = 1600)
-                        }
-                        if (bmp != null) {
-                            try {
-                                ocrEngine.recognize(bmp)
-                            } finally {
-                                if (!bmp.isRecycled) bmp.recycle()
-                            }
-                        } else {
-                            ocrEngine.recognize(Uri.fromFile(File(imported.path)))
-                        }
-                    }
-
-                    val parsed = parser.parse(
-                        rawText = ocrText,
-                        locale = locale,
-                        capturedEpochMs = nowMs,
-                        defaultReturnDays = prefs.defaultReturnDays,
-                        defaultWarrantyMonths = prefs.defaultWarrantyMonths,
-                        retailerRules = rules,
-                    )
-                    val rule = rules.firstOrNull { it.merchantKey == parsed.matchedRetailerKey }
-                    newDrafts += CaptureDraft(
-                        warrantyMonths = rule?.warrantyMonths?.takeIf { it > 0 } ?: prefs.defaultWarrantyMonths,
-                        returnDays = rule?.returnDays ?: prefs.defaultReturnDays,
-                        id = imported.id,
-                        mediaPath = imported.path,
-                        thumbnailPath = thumbPath,
-                        mimeType = imported.mimeType,
-                        fileSizeBytes = imported.sizeBytes,
-                        ingestSource = source,
-                        ocrText = ocrText,
-                        parsed = parsed,
-                    )
+                    newDrafts += container.readReceipt(uri, source)
                 } catch (error: Exception) {
-                    withContext(NonCancellable) {
-                        mediaStore.deleteFile(path)
-                        mediaStore.deleteFile(thumbPath)
-                    }
                     if (error is CancellationException) throw error
                     lastError = "Choose an unlocked PDF or readable image up to 64 MB."
                 }
             }
 
+            if (source == IngestSource.SHARE_SHEET && lastError == null && _uiState.value.drafts.isEmpty() &&
+                container.automation.trySave(newDrafts)) {
+                _uiState.value = CaptureReviewUiState(automaticallySaved = true)
+                return@launch
+            }
             duplicateIndex.compareFiles(_uiState.value.drafts + newDrafts)
             _uiState.update { state ->
                 state.copy(
@@ -175,6 +105,8 @@ internal class CaptureViewModel(
             }
         }
     }
+
+    fun consumeAutomaticSave() = _uiState.update { it.copy(automaticallySaved = false) }
 
     fun processOnlyFirstFive() {
         val pending = _uiState.value.batchOverflowPendingUris.take(AdController.FREE_BATCH_LIMIT)
@@ -206,7 +138,9 @@ internal class CaptureViewModel(
                     edited.copy(manualDeadline = draft.manualDeadline ||
                         edited.parsed.expiryEpochMs != draft.parsed.expiryEpochMs)
                 } else {
-                    val changed = edited.copy(parsed = edited.parsed.copy(deadlineHint = null)).withCategoryDates()
+                    val picked = if (draft.manualDeadline) draft.parsed.eventStartEpochMs ?: draft.parsed.expiryEpochMs else null
+                    val changed = edited.copy(parsed = edited.parsed.copy(deadlineHint = null, verifiedDeadline = false))
+                        .withCategoryDates(picked)
                     options = if (changed.parsed.category.customAlert) {
                         options + (draft.id to DeadlineOptions.forImport(changed))
                     } else options - draft.id
@@ -221,30 +155,21 @@ internal class CaptureViewModel(
         }
     }
 
-    private fun CaptureDraft.withCategoryDates(): CaptureDraft {
-        val origin = parsed.purchaseEpochMs ?: clock.nowEpochMs()
-        val start = java.time.Instant.ofEpochMilli(origin).atZone(java.time.ZoneId.systemDefault())
-        val end = when (parsed.category) {
-            CaptureCategory.WARRANTY -> start.plusMonths(warrantyMonths.toLong())
-            CaptureCategory.RETURN_REFUND -> start.plusDays(returnDays.toLong())
-            CaptureCategory.EVENT_TICKET -> start.plusDays(1)
-            CaptureCategory.BILL, CaptureCategory.SUBSCRIPTION, CaptureCategory.COUPON, CaptureCategory.REMINDER -> {
-                val date = if (manualDeadline) parsed.expiryEpochMs?.let {
-                    java.time.Instant.ofEpochMilli(it).atZone(start.zone).toLocalDate()
-                } else com.arsh.keepby.domain.parser.DeadlineSignals.deadline(
-                    ocrText, parsed.category, com.arsh.keepby.domain.parser.DateExtractor(), Locale.getDefault(),
-                )
-                return copy(parsed = parsed.copy(
-                    expiryEpochMs = date?.let { com.arsh.keepby.domain.reminder.DeadlinePolicy.manualDeadline(it, null, start.zone) },
-                    eventStartEpochMs = null,
-                ))
-            }
-            CaptureCategory.TEMP_CODE -> start.plusDays(7)
+    private fun CaptureDraft.withCategoryDates(picked: Long?): CaptureDraft {
+        val zone = java.time.ZoneId.systemDefault()
+        fun day(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+        val origin = day(parsed.purchaseEpochMs ?: clock.nowEpochMs())
+        val date = picked?.let { day(it) } ?: when (parsed.category) {
+            CaptureCategory.WARRANTY -> origin.plusMonths(warrantyMonths.toLong())
+            CaptureCategory.RETURN_REFUND -> origin.plusDays(returnDays.toLong())
+            CaptureCategory.EVENT_TICKET -> origin
+            CaptureCategory.TEMP_CODE -> origin.plusDays(7)
+            else -> com.arsh.keepby.domain.parser.DeadlineSignals.deadline(
+                ocrText, parsed.category, com.arsh.keepby.domain.parser.DateExtractor(), Locale.getDefault(),
+            )
         }
-        return copy(parsed = parsed.copy(
-            expiryEpochMs = if (manualDeadline) parsed.expiryEpochMs else end.toInstant().toEpochMilli(),
-            eventStartEpochMs = origin.takeIf { parsed.category == CaptureCategory.EVENT_TICKET },
-        ))
+        val dates = date?.let { com.arsh.keepby.domain.reminder.DeadlinePolicy.importDates(it, parsed.category, zone) }
+        return copy(parsed = parsed.copy(expiryEpochMs = dates?.expiry, eventStartEpochMs = dates?.eventStart))
     }
 
     fun discardDraft(draftId: String) {

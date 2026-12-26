@@ -1,5 +1,3 @@
-<!-- One UI outline list icon for the unselected Triage tab (library has no list outline).
-     Hand-drawn in the Pods ic_tab_*_outline pattern: 24dp, transparent fill, 1.5 stroke, round caps. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -11,5 +9,5 @@
         android:strokeWidth="1.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M8.5,6L20,6M8.5,12L20,12M8.5,18L20,18M4.5,6v0.01M4.5,12v0.01M4.5,18v0.01" />
+        android:pathData="M11,4.6Q12,3.75 13,4.6L18.4,9.2Q19,9.7 19,10.9V17.6Q19,19.45 17.2,19.45H15.6V14.3Q15.6,12 13.35,12H10.4Q8.15,12 8.15,14.3V19.45H6.8Q5,19.45 5,17.6V10.9Q5,9.7 5.6,9.2Z" />
 </vector>

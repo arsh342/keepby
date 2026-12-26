@@ -22,6 +22,10 @@ data class UserSettingsSnapshot(
     val themeMode: String = "system", // "system" | "light" | "dark"
     val defaultReturnDays: Int = 14,
     val defaultWarrantyMonths: Int = 12,
+    val weeklyDay: Int = 0,
+    val lastWeekly: String? = null,
+    val warrantyLead: Int = 14,
+    val snoozeHours: Int = 1,
     val digestEnabled: Boolean = true,
     val digestHour: Int = 20,
     val digestMinute: Int = 0,
@@ -46,6 +50,10 @@ class UserPrefsStore internal constructor(private val store: DataStore<Preferenc
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DEFAULT_RETURN_DAYS = intPreferencesKey("default_return_days")
         val DEFAULT_WARRANTY_MONTHS = intPreferencesKey("default_warranty_months")
+        val WEEKLY_DAY = intPreferencesKey("weekly_day")
+        val LAST_WEEKLY = stringPreferencesKey("last_weekly")
+        val WARRANTY_LEAD = intPreferencesKey("warranty_lead")
+        val SNOOZE_HOURS = intPreferencesKey("snooze_hours")
         val DIGEST_HOUR = intPreferencesKey("digest_hour")
         val DIGEST_MINUTE = intPreferencesKey("digest_minute")
         val DIGEST_ENABLED = booleanPreferencesKey("digest_enabled")
@@ -69,6 +77,10 @@ class UserPrefsStore internal constructor(private val store: DataStore<Preferenc
             themeMode = p[Keys.THEME_MODE] ?: "system",
             defaultReturnDays = p[Keys.DEFAULT_RETURN_DAYS] ?: 14,
             defaultWarrantyMonths = p[Keys.DEFAULT_WARRANTY_MONTHS] ?: 12,
+            weeklyDay = p[Keys.WEEKLY_DAY] ?: 0,
+            lastWeekly = p[Keys.LAST_WEEKLY],
+            warrantyLead = p[Keys.WARRANTY_LEAD] ?: 14,
+            snoozeHours = p[Keys.SNOOZE_HOURS] ?: 1,
             digestEnabled = p[Keys.DIGEST_ENABLED] ?: true,
             digestHour = p[Keys.DIGEST_HOUR] ?: 20,
             digestMinute = p[Keys.DIGEST_MINUTE] ?: 0,
@@ -132,6 +144,18 @@ class UserPrefsStore internal constructor(private val store: DataStore<Preferenc
 
     suspend fun setDefaultWarrantyMonths(months: Int) {
         store.edit { it[Keys.DEFAULT_WARRANTY_MONTHS] = months }
+    }
+
+    suspend fun setReminderOptions(day: Int, lead: Int, snooze: Int) {
+        store.edit {
+            it[Keys.WEEKLY_DAY] = day
+            it[Keys.WARRANTY_LEAD] = lead
+            it[Keys.SNOOZE_HOURS] = snooze
+        }
+    }
+
+    suspend fun markWeekly(date: String) {
+        store.edit { it[Keys.LAST_WEEKLY] = date }
     }
 
     suspend fun setDigestEnabled(enabled: Boolean) {

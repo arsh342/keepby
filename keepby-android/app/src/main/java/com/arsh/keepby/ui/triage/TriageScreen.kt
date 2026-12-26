@@ -1,5 +1,7 @@
 package com.arsh.keepby.ui.triage
 
+import com.arsh.keepby.R
+import androidx.compose.ui.res.stringResource
 import com.arsh.keepby.ui.components.screenEdges
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -65,7 +65,7 @@ fun TriageScreen(
             if (state.currentStreak > 0) add("${state.currentStreak}-day streak")
             if (remaining > 0 && state.sessionBytesReclaimed > 0) add("${Formatters.formatBytes(state.sessionBytesReclaimed)} freed")
         }
-        PageHeading("Cleanup", subtitle = summary.joinToString(" · "), root = true)
+        PageHeading(stringResource(R.string.nav_triage), subtitle = summary.joinToString(" · "), root = true)
 
         val current = state.queue.firstOrNull()
         if (current == null) {
@@ -76,18 +76,18 @@ fun TriageScreen(
             ) {
                 val reclaimed = state.sessionBytesReclaimed.takeIf { it > 0 } ?: state.totalReclaimedBytes
                 EmptyStateView(
-                    title = "Nothing to clean up",
+                    title = stringResource(R.string.nothing_cleanup),
                     body = if (reclaimed > 0) "You’ve freed ${Formatters.formatBytes(reclaimed)}."
-                        else "Items ready for review will appear here.",
+                        else null,
                 )
                 if (state.streakLapsed) {
                     KeepBySecondaryButton(
                         onClick = onRestoreStreakClick,
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier.heightIn(min = KeepByThemeTokens.touchTarget),
                     ) {
                         Icon(KeepByIcons.VideoAd, contentDescription = null)
                         Spacer(modifier = Modifier.padding(start = 6.dp))
-                        Text("Watch video & restore streak")
+                        Text(stringResource(R.string.restore_video))
                     }
                 }
             }
@@ -95,20 +95,12 @@ fun TriageScreen(
             val supportsWarranty = !com.arsh.keepby.core.model.CaptureCategory.valueOf(current.category).customAlert
             var confirmDelete by remember(current.id) { mutableStateOf(false) }
             if (confirmDelete) {
-                AlertDialog(
-                    onDismissRequest = { confirmDelete = false },
-                    title = { Text("Delete ${current.title}?") },
-                    text = { Text(if (current.mediaPath.isBlank()) "This permanently removes the deadline." else "This permanently removes KeepBy’s copy. The original in your gallery or files stays intact.") },
-                    confirmButton = {
-                        TextButton(onClick = {
-                            confirmDelete = false
-                            onSwipeAction(current, TriageSwipeDirection.LEFT_DELETE)
-                        }) { Text("Delete") }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { confirmDelete = false }) { Text("Keep") }
-                    },
-                )
+                com.arsh.keepby.ui.components.DeleteConfirmation(current.title, current.mediaPath.isBlank(),
+                    onKeep = { confirmDelete = false },
+                    onDelete = {
+                        confirmDelete = false
+                        onSwipeAction(current, TriageSwipeDirection.LEFT_DELETE)
+                    })
             }
             Spacer(modifier = Modifier.height(12.dp))
             state.lastCompletedMessage?.let { msg ->
@@ -155,27 +147,27 @@ fun TriageScreen(
                     onClick = { confirmDelete = true },
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 48.dp),
+                        .heightIn(min = KeepByThemeTokens.touchTarget),
                     colors = ButtonDefaults.buttonColors(containerColor = s.urgent.container, contentColor = s.urgent.content),
                 ) {
                     Icon(KeepByIcons.DeleteSweep, contentDescription = null)
-                    Text(" Delete", maxLines = 1)
+                    Text(" " + stringResource(R.string.delete_item), maxLines = 1)
                 }
                 if (supportsWarranty) KeepBySecondaryButton(
                     onClick = { onSwipeAction(current, TriageSwipeDirection.UP_WARRANTY) },
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 48.dp),
+                        .heightIn(min = KeepByThemeTokens.touchTarget),
                     colors = ButtonDefaults.buttonColors(containerColor = s.warranty.container, contentColor = s.warranty.content),
                 ) {
                     Icon(KeepByIcons.ShieldWarranty, contentDescription = null)
-                    Text(" Protect", maxLines = 1)
+                    Text(" " + stringResource(R.string.protect), maxLines = 1)
                 }
                 KeepByButton(
                     onClick = { onSwipeAction(current, TriageSwipeDirection.RIGHT_SNOOZE) },
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 48.dp),
+                        .heightIn(min = KeepByThemeTokens.touchTarget),
                 ) {
                     Icon(KeepByIcons.Snooze, contentDescription = null)
                     Text(" +7d", maxLines = 1)

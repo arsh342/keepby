@@ -61,16 +61,17 @@ class CaptureParser(
             else -> null
         }
         val days = terms?.days ?: effectiveReturnDays
-        val eventDate = if (category == CaptureCategory.EVENT_TICKET) {
+        val labelledEventDate = if (category == CaptureCategory.EVENT_TICKET) {
             rawText.lineSequence()
                 .filter { EVENT_DATE_LABEL.containsMatchIn(it) }
                 .mapNotNull { dateExtractor.extractLocalDates(it, locale).firstOrNull() }
-                .firstOrNull() ?: purchaseLocalDate
+                .firstOrNull()
         } else null
+        val eventDate = if (category == CaptureCategory.EVENT_TICKET) labelledEventDate ?: purchaseLocalDate else null
         val expiryLocalDate: LocalDate? = when (category) {
             CaptureCategory.RETURN_REFUND -> printed ?: purchaseLocalDate.plusDays(days.toLong())
             CaptureCategory.WARRANTY -> printed ?: purchaseLocalDate.plusMonths(effectiveWarrantyMonths.toLong())
-            CaptureCategory.EVENT_TICKET -> (eventDate ?: captureLocalDate).plusDays(1L)
+            CaptureCategory.EVENT_TICKET -> eventDate
             CaptureCategory.BILL, CaptureCategory.SUBSCRIPTION, CaptureCategory.COUPON ->
                 DeadlineSignals.deadline(rawText, category, dateExtractor, locale)
             CaptureCategory.REMINDER -> null
@@ -78,10 +79,10 @@ class CaptureParser(
         }
 
         val purchaseMs = purchaseLocalDate.atStartOfDay(zoneId).toInstant().toEpochMilli()
-        val expiryMs = expiryLocalDate?.let {
-            if (category.customAlert) com.arsh.keepby.domain.reminder.DeadlinePolicy.manualDeadline(it, null, zoneId)
-            else it.atStartOfDay(zoneId).toInstant().toEpochMilli()
+        val dates = expiryLocalDate?.let {
+            com.arsh.keepby.domain.reminder.DeadlinePolicy.importDates(it, category, zoneId)
         }
+        val expiryMs = dates?.expiry
         val vendor = matchedRetailer?.displayName ?: pickVendorLine(rawText)
         val warnings = mutableListOf<String>()
         if (!category.customAlert && localDates.isEmpty()) warnings += "No date detected; using default deadline window."
@@ -108,10 +109,19 @@ class CaptureParser(
             currencyCode = money?.currencyCode,
             purchaseEpochMs = purchaseMs,
             expiryEpochMs = expiryMs,
-            eventStartEpochMs = eventDate?.atStartOfDay(zoneId)?.toInstant()?.toEpochMilli(),
+            eventStartEpochMs = dates?.eventStart,
             detectedUrl = url,
             matchedRetailerKey = matchedRetailer?.merchantKey,
             warnings = warnings,
+            verifiedDeadline = when (category) {
+                CaptureCategory.RETURN_REFUND -> printed != null ||
+                    (terms?.purchase != null && confidence >= 0.9f && (terms.days != null || matchedRetailer != null))
+                CaptureCategory.WARRANTY -> printed != null ||
+                    (terms?.purchase != null && confidence >= 0.9f && (matchedRetailer?.warrantyMonths ?: 0) > 0)
+                CaptureCategory.EVENT_TICKET -> labelledEventDate != null
+                CaptureCategory.BILL, CaptureCategory.SUBSCRIPTION, CaptureCategory.COUPON -> expiryMs != null
+                else -> false
+            },
             deadlineHint = when {
                 terms == null -> null
                 printed != null -> "Deadline printed on the receipt"
@@ -129,7 +139,7 @@ class CaptureParser(
         )
     }
 
-    private val EVENT_DATE_LABEL = Regex("event date|show date|departure date|performance date", RegexOption.IGNORE_CASE)
+    private val EVENT_DATE_LABEL = Regex("event date|show date|showtime|departure date|journey date|performance date", RegexOption.IGNORE_CASE)
 
     private fun matchRetailer(lowerText: String, rules: List<RetailerRuleHint>): RetailerRuleHint? =
         rules.firstOrNull { rule ->

@@ -42,6 +42,7 @@ private const val INLINE_MAX_HEIGHT_DP = 120
 @Composable
 fun AdaptiveBannerSlot(
     adUnitId: String,
+    placement: String,
     canRequestAds: Boolean,
     controlClearance: Dp,
     modifier: Modifier = Modifier,
@@ -57,7 +58,7 @@ fun AdaptiveBannerSlot(
         val top = with(LocalDensity.current) { edges.calculateTopPadding().toPx() }
         val bottom = with(LocalDensity.current) { (edges.calculateBottomPadding() + controlClearance).toPx() }
         val context = LocalContext.current
-        val view = remember(context, adUnitId, width) { AdView(context) }
+        val view = remember(context, adUnitId, width, placement) { AdView(context) }
         // Keep one view while scrolling. Its reserved space never shifts under a finger.
         var readyToLoad by remember(view) { mutableStateOf(false) }
         var failed by remember(view) { mutableStateOf(false) }
@@ -73,7 +74,8 @@ fun AdaptiveBannerSlot(
                     object : AdLoadCallback<BannerAd> {
                         override fun onAdLoaded(ad: BannerAd) {
                             ad.adEventCallback = object : BannerAdEventCallback {
-                                override fun onAdPaid(value: AdValue) = reportTestPayment("Banner", value)
+                                override fun onAdImpression() = PlacementReport.impression(context, placement)
+                                override fun onAdPaid(value: AdValue) = PlacementReport.paid(context, placement, value)
                             }
                             failed = false
                         }

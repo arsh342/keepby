@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="0dp"
+    android:layout_weight="1" android:orientation="horizontal">
+    <TextView android:id="@+id/month_0" style="@style/WidgetMonthDay" />
+    <TextView android:id="@+id/month_1" style="@style/WidgetMonthDay" />
+    <TextView android:id="@+id/month_2" style="@style/WidgetMonthDay" />
+    <TextView android:id="@+id/month_3" style="@style/WidgetMonthDay" />
+    <TextView android:id="@+id/month_4" style="@style/WidgetMonthDay" />
+    <TextView android:id="@+id/month_5" style="@style/WidgetMonthDay" />
+    <TextView android:id="@+id/month_6" style="@style/WidgetMonthDay" />
+</LinearLayout>

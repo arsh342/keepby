@@ -1,6 +1,9 @@
 package com.arsh.keepby.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.res.stringResource
+import com.arsh.keepby.R
+import com.arsh.keepby.domain.reminder.RepeatUnit
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +36,7 @@ fun CaptureCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     selected: Boolean = false,
+    inlineCountdown: Boolean = false,
 ) {
     val borderColor = if (selected) {
         MaterialTheme.colorScheme.primary
@@ -50,11 +54,15 @@ fun CaptureCard(
     } else null
     val metaLine = listOfNotNull(item.vendor?.takeIf { it.isNotBlank() && !it.equals(item.title, ignoreCase = true) }, amountPart,
         item.schedule?.let { rule ->
-            val unit = rule.unit.label.lowercase()
-            if (rule.interval == 1) "Every $unit" else "Every ${rule.interval} ${unit}s"
+            rule.unit.scheduleLabel(rule.interval)
         })
         .joinToString(" • ")
-        .ifBlank { (item.eventStartEpochMs ?: item.expiryEpochMs)?.let { Formatters.formatShortDate(it) } ?: if (item.fileSizeBytes > 0) Formatters.formatBytes(item.fileSizeBytes) else "No deadline" }
+        .ifBlank { (item.eventStartEpochMs ?: item.expiryEpochMs)?.let { Formatters.formatShortDate(it) } ?: if (item.fileSizeBytes > 0) Formatters.formatBytes(item.fileSizeBytes) else stringResource(R.string.no_deadline) }
+
+    @Composable
+    fun Countdown() {
+        CountdownPill(item.expiryEpochMs, nowEpochMs, item.category, item.status)
+    }
 
     val source = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Surface(
@@ -100,15 +108,34 @@ fun CaptureCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                CategoryTag(category = item.category)
+                if (inlineCountdown) {
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        CategoryTag(category = item.category)
+                        Countdown()
+                    }
+                } else {
+                    CategoryTag(category = item.category)
+                }
             }
-
-            CountdownPill(
-                expiryEpochMs = item.expiryEpochMs,
-                nowEpochMs = nowEpochMs,
-                category = item.category,
-                status = item.status,
-            )
+            if (!inlineCountdown) Countdown()
         }
     }
+}
+
+@Composable
+internal fun RepeatUnit.unitLabel(single: Boolean) = stringResource(when (this) {
+    RepeatUnit.DAY -> if (single) R.string.day_unit else R.string.days_unit
+    RepeatUnit.WEEK -> if (single) R.string.week_unit else R.string.weeks_unit
+    RepeatUnit.MONTH -> if (single) R.string.month_unit else R.string.months_unit
+    RepeatUnit.YEAR -> if (single) R.string.year_unit else R.string.years_unit
+})
+
+@Composable
+internal fun RepeatUnit.scheduleLabel(interval: Int): String {
+    val prefix = stringResource(R.string.every)
+    val unit = unitLabel(interval == 1)
+    return if (interval == 1) "$prefix $unit" else "$prefix $interval $unit"
 }

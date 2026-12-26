@@ -46,8 +46,18 @@ class NotificationHelper(private val context: Context) {
             (Build.VERSION.SDK_INT < 26 || manager.getNotificationChannel(id)?.importance != NotificationManager.IMPORTANCE_NONE)
     }
 
-    fun postDeadlineAlert(notificationId: Int, captureId: String, title: String, body: String): Boolean {
+    fun postDeadlineAlert(notificationId: Int, captureId: String, title: String, body: String,
+        expiry: Long, stage: Int, snoozeHours: Int,
+    ): Boolean {
         if (!canPostNotifications()) return false
+        val notification = deadlineNotification(notificationId, captureId, title, body, expiry, stage, snoozeHours)
+        return post(notificationId, notification, CHANNEL_DEADLINES)
+    }
+
+    internal fun deadlineNotification(
+        notificationId: Int, captureId: String, title: String, body: String,
+        expiry: Long, stage: Int, snoozeHours: Int,
+    ): android.app.Notification {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_OPEN_ROUTE, ROUTE_DETAIL)
@@ -59,19 +69,27 @@ class NotificationHelper(private val context: Context) {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_DEADLINES)
+        return NotificationCompat.Builder(context, CHANNEL_DEADLINES)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .apply {
+                if (snoozeHours > 0) {
+                    fun action(done: Boolean) = ReminderAction.pending(context, captureId, expiry, stage, done)
+                    if (expiry - System.currentTimeMillis() > snoozeHours * 3_600_000L) {
+                        addAction(0, "Snooze ${snoozeHours}h", action(false))
+                    }
+                    addAction(0, "Done", action(true))
+                }
+            }
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pending)
             .build()
-        return post(notificationId, notification, CHANNEL_DEADLINES)
     }
 
-    fun postDailyDigest(title: String, body: String, route: String): Boolean {
+    fun postDailyDigest(title: String, body: String, route: String, id: Int = DIGEST_NOTIFICATION_ID): Boolean {
         if (!canPostNotifications()) return false
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -79,7 +97,7 @@ class NotificationHelper(private val context: Context) {
         }
         val pending = PendingIntent.getActivity(
             context,
-            DIGEST_NOTIFICATION_ID,
+            id,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -92,7 +110,7 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(true)
             .setContentIntent(pending)
             .build()
-        return post(DIGEST_NOTIFICATION_ID, notification, CHANNEL_DIGEST)
+        return post(id, notification, CHANNEL_DIGEST)
     }
 
     private fun post(id: Int, notification: android.app.Notification, channel: String): Boolean {
@@ -110,9 +128,14 @@ class NotificationHelper(private val context: Context) {
     companion object {
         const val CHANNEL_DEADLINES = "keepby_deadlines"
         const val CHANNEL_DIGEST = "keepby_digest"
+        const val WEEKLY_NOTIFICATION_ID = 9002
         const val DIGEST_NOTIFICATION_ID = 9001
         const val EXTRA_OPEN_ROUTE = "keepby_open_route"
         const val EXTRA_CAPTURE_ID = "keepby_capture_id"
+        const val ROUTE_ADD = "add"
+        const val ROUTE_CALENDAR = "calendar"
+        const val ROUTE_VAULT = "vault"
+        const val ROUTE_INSIGHTS = "insights"
         const val ROUTE_HOME = "home"
         const val ROUTE_DETAIL = "detail"
         const val ROUTE_TRIAGE = "triage"

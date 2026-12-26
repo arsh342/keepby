@@ -13,12 +13,15 @@
       Explicitly OMITTED permissions (do not add without architectural review):
       - READ_MEDIA_IMAGES / READ_MEDIA_VIDEO (use Android Photo Picker instead)
       - USE_EXACT_ALARM (restricted by Play policy; use WorkManager + inexact AlarmManager)
-      - READ_CALENDAR / WRITE_CALENDAR (use Intent.ACTION_INSERT delegation)
       - CAMERA (ML Kit Document Scanner handles camera capture out-of-process)
       - ACCESS_FINE_LOCATION / READ_CONTACTS / READ_CALL_LOG
     -->
 
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+
     <application
+        android:localeConfig="@xml/locales_config"
         android:name=".KeepByApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -68,6 +71,13 @@
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/pdf" />
+                <data android:scheme="content" android:mimeType="image/*" />
             </intent-filter>
         </activity>
 
@@ -93,6 +103,8 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <receiver android:name=".domain.reminder.ReminderAction" android:exported="false" />
 
         <receiver android:name=".widget.WeekWidget" android:exported="false" android:label="@string/week_title">
             <intent-filter>

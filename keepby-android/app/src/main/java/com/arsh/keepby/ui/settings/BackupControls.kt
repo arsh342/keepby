@@ -1,5 +1,7 @@
 package com.arsh.keepby.ui.settings
 
+import com.arsh.keepby.ui.components.KeepByDialog
+import com.arsh.keepby.ui.theme.KeepByThemeTokens
 import android.app.Activity
 import android.content.Intent
 import android.os.Build
@@ -13,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.arsh.keepby.ui.components.*
 import java.time.LocalDate
@@ -24,7 +25,7 @@ internal fun BackupControls(vm: BackupViewModel) {
         Text("Encrypted backup requires Android 8 or later.")
         return
     }
-    Text("Save deadlines, notes and original files in a password-protected file on this device. Settings and cleanup history stay here.",
+    Text("Encrypt deadlines, notes and files. Excludes settings and cleanup history.",
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Transfer.entries.forEach { action ->
@@ -42,7 +43,7 @@ internal fun BackupDialog(vm: BackupViewModel) {
         vm.fileChosen(result.data?.data.takeIf { result.resultCode == Activity.RESULT_OK })
     }
     vm.message?.let { message ->
-        AlertDialog(onDismissRequest = { vm.message = null }, title = { Text("Vault backup") },
+        KeepByDialog(onDismissRequest = { vm.message = null }, title = { Text("Vault backup") },
             text = { Text(message) }, confirmButton = { KeepByButton({ vm.message = null }) { Text("Done") } })
     }
     val action = vm.dialog ?: return
@@ -52,19 +53,19 @@ internal fun BackupDialog(vm: BackupViewModel) {
     val confirm = remember { TextFieldState() }
     val matches = password.text.contentEquals(confirm.text)
     val valid = if (exporting) password.text.trim().length >= 12 && matches else password.text.isNotEmpty()
-    AlertDialog(
+    KeepByDialog(
         onDismissRequest = { vm.dialog = null },
-        properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
+        securePolicy = SecureFlagPolicy.SecureOn,
         title = { Text(action.label) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(if (exporting) "Choose at least 12 characters and keep your password somewhere safe. KeepBy can’t recover it."
-                    else "Enter your backup password, then choose a KeepBy file. Only missing entries will be added. Existing entries stay unchanged.")
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
+                Text(if (exporting) "Use 12+ characters. KeepBy can’t recover your password."
+                    else "Only missing entries will be restored.")
                 OutlinedSecureTextField(password, Modifier.fillMaxWidth(), label = { Text("Backup password") },
-                    shape = MaterialTheme.shapes.medium)
+                    shape = androidx.compose.foundation.shape.CircleShape)
                 if (exporting) {
                     OutlinedSecureTextField(confirm, Modifier.fillMaxWidth(), label = { Text("Confirm password") },
-                        shape = MaterialTheme.shapes.medium, isError = confirm.text.isNotEmpty() && !matches)
+                        shape = androidx.compose.foundation.shape.CircleShape, isError = confirm.text.isNotEmpty() && !matches)
                     if (confirm.text.isNotEmpty() && !matches) Text("Passwords don’t match", color = MaterialTheme.colorScheme.error)
                 }
             }
