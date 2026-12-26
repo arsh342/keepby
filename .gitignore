@@ -1,7 +1,48 @@
+# OS and editor state
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
 
-# Android project is not in this repo yet (site-only for now).
-# Signing material must never be committed.
+# Local credentials and release signing
+.env
+.env.*
+!.env.example
+local.properties
+local.properties.*
+!local.properties.example
+key.properties
+keystore.properties
+signing.properties
+secrets.properties
 *.jks
 *.keystore
-local.properties
+*.p12
+*.pfx
+*.pem
+*.key
+google-services.json
+*service-account*.json
+*serviceAccountKey*.json
+
+# Local web tooling
+.vercel/
+node_modules/
+*.log
+
+# Local design exports, emulator captures and working notes
+/Icon Exports/
+/icon.icon/
+/Screenshot_*.png
+/KEEPBY_REVIEW.md
+/keepby-android-complete.zip
+
+# User backups and local databases
+*.keepby
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*

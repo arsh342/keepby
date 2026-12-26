@@ -1,0 +1,25 @@
+# Gradle, Kotlin and Android Studio outputs
+.gradle/
+.kotlin/
+build/
+out/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+/app/release/
+/app/debug/
+*.apk
+*.aab
+*.apks
+*.hprof
+*.profraw
+hs_err_pid*
+replay_pid*
+
+# Legacy copy. The published website lives at the repository root in site/.
+/static-site/
+
+# Keep the wrapper and Room schema history under version control.
+!gradle/wrapper/gradle-wrapper.jar
+!/app/schemas/

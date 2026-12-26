@@ -1,0 +1,13 @@
+<resources>
+    <style name="WidgetDay">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+    <string name="week_sample">3 due</string>
+    <string name="today_sample">1 due</string>
+    <string name="payments_sample">2 payments</string>
+</resources>

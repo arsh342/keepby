@@ -1,0 +1,360 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "eccc12b3ba5ba317311745fd18e3112f",
+    "entities": [
+      {
+        "tableName": "captures",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `vendor` TEXT, `category` TEXT NOT NULL, `status` TEXT NOT NULL, `ingest_source` TEXT NOT NULL, `media_path` TEXT NOT NULL, `thumbnail_path` TEXT, `mime_type` TEXT NOT NULL, `file_size_bytes` INTEGER NOT NULL, `ocr_text` TEXT NOT NULL, `order_id` TEXT, `serial_or_imei` TEXT, `code_value` TEXT, `detected_url` TEXT, `amount_minor` INTEGER, `currency_code` TEXT, `purchase_epoch_ms` INTEGER, `expiry_epoch_ms` INTEGER, `event_start_epoch_ms` INTEGER, `confidence` REAL NOT NULL, `reminder_stage_sent` INTEGER NOT NULL, `calendar_exported` INTEGER NOT NULL, `notes` TEXT, `created_at_epoch_ms` INTEGER NOT NULL, `updated_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendor",
+            "columnName": "vendor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "category",
+            "columnName": "category",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ingestSource",
+            "columnName": "ingest_source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mediaPath",
+            "columnName": "media_path",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "thumbnailPath",
+            "columnName": "thumbnail_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "mimeType",
+            "columnName": "mime_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fileSizeBytes",
+            "columnName": "file_size_bytes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ocrText",
+            "columnName": "ocr_text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orderId",
+            "columnName": "order_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "serialOrImei",
+            "columnName": "serial_or_imei",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "codeValue",
+            "columnName": "code_value",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "detectedUrl",
+            "columnName": "detected_url",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "amountMinor",
+            "columnName": "amount_minor",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "currencyCode",
+            "columnName": "currency_code",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "purchaseEpochMs",
+            "columnName": "purchase_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "expiryEpochMs",
+            "columnName": "expiry_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "eventStartEpochMs",
+            "columnName": "event_start_epoch_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "confidence",
+            "columnName": "confidence",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reminderStageSent",
+            "columnName": "reminder_stage_sent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "calendarExported",
+            "columnName": "calendar_exported",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAtEpochMs",
+            "columnName": "created_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMs",
+            "columnName": "updated_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_captures_status_expiry_epoch_ms",
+            "unique": false,
+            "columnNames": [
+              "status",
+              "expiry_epoch_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_captures_status_expiry_epoch_ms` ON `${TABLE_NAME}` (`status`, `expiry_epoch_ms`)"
+          },
+          {
+            "name": "index_captures_category_status",
+            "unique": false,
+            "columnNames": [
+              "category",
+              "status"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_captures_category_status` ON `${TABLE_NAME}` (`category`, `status`)"
+          },
+          {
+            "name": "index_captures_created_at_epoch_ms",
+            "unique": false,
+            "columnNames": [
+              "created_at_epoch_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_captures_created_at_epoch_ms` ON `${TABLE_NAME}` (`created_at_epoch_ms`)"
+          }
+        ]
+      },
+      {
+        "tableName": "captures_fts",
+        "createSql": "CREATE VIRTUAL TABLE IF NOT EXISTS `${TABLE_NAME}` USING FTS5(`title`, `vendor`, `ocr_text`, `order_id`, `code_value`, tokenize=`unicode61`, content=`captures`)",
+        "fields": [
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vendor",
+            "columnName": "vendor",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ocrText",
+            "columnName": "ocr_text",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orderId",
+            "columnName": "order_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "codeValue",
+            "columnName": "code_value",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": []
+        },
+        "ftsVersion": "FTS5",
+        "ftsOptions": {
+          "tokenizer": "unicode61",
+          "tokenizerArgs": [],
+          "contentTable": "captures",
+          "languageIdColumnName": "",
+          "matchInfo": "FTS4",
+          "notIndexedColumns": [],
+          "prefixSizes": [],
+          "preferredOrder": "ASC",
+          "contentRowId": "",
+          "columnSize": true,
+          "detail": "FULL"
+        },
+        "contentSyncTriggers": [
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_captures_fts_BEFORE_UPDATE BEFORE UPDATE ON `captures` BEGIN DELETE FROM `captures_fts` WHERE `rowid`=OLD.`rowid`; END",
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_captures_fts_BEFORE_DELETE BEFORE DELETE ON `captures` BEGIN DELETE FROM `captures_fts` WHERE `rowid`=OLD.`rowid`; END",
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_captures_fts_AFTER_UPDATE AFTER UPDATE ON `captures` BEGIN INSERT INTO `captures_fts`(`rowid`, `title`, `vendor`, `ocr_text`, `order_id`, `code_value`) VALUES (NEW.`rowid`, NEW.`title`, NEW.`vendor`, NEW.`ocr_text`, NEW.`order_id`, NEW.`code_value`); END",
+          "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_captures_fts_AFTER_INSERT AFTER INSERT ON `captures` BEGIN INSERT INTO `captures_fts`(`rowid`, `title`, `vendor`, `ocr_text`, `order_id`, `code_value`) VALUES (NEW.`rowid`, NEW.`title`, NEW.`vendor`, NEW.`ocr_text`, NEW.`order_id`, NEW.`code_value`); END"
+        ]
+      },
+      {
+        "tableName": "retailer_rules",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`merchantKey` TEXT NOT NULL, `display_name` TEXT NOT NULL, `aliases` TEXT NOT NULL DEFAULT '', `return_days` INTEGER NOT NULL, `warranty_months` INTEGER NOT NULL, `is_user_override` INTEGER NOT NULL, `updated_at_epoch_ms` INTEGER NOT NULL, PRIMARY KEY(`merchantKey`))",
+        "fields": [
+          {
+            "fieldPath": "merchantKey",
+            "columnName": "merchantKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "aliases",
+            "columnName": "aliases",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "returnDays",
+            "columnName": "return_days",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "warrantyMonths",
+            "columnName": "warranty_months",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isUserOverride",
+            "columnName": "is_user_override",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMs",
+            "columnName": "updated_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "merchantKey"
+          ]
+        }
+      },
+      {
+        "tableName": "triage_log",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`rowId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `date_key` TEXT NOT NULL, `items_reviewed` INTEGER NOT NULL, `items_deleted` INTEGER NOT NULL, `bytes_reclaimed` INTEGER NOT NULL, `completed_at_epoch_ms` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "rowId",
+            "columnName": "rowId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dateKey",
+            "columnName": "date_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemsReviewed",
+            "columnName": "items_reviewed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemsDeleted",
+            "columnName": "items_deleted",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bytesReclaimed",
+            "columnName": "bytes_reclaimed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "completedAtEpochMs",
+            "columnName": "completed_at_epoch_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "rowId"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'eccc12b3ba5ba317311745fd18e3112f')"
+    ]
+  }
+}

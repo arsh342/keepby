@@ -1,11 +1,12 @@
-# Deploys the static site in site/ to GitHub Pages.
-# Live at https://arsh342.github.io/keepby/ (privacy policy:
-# https://arsh342.github.io/keepby/privacy.html)
+# Optional GitHub Pages mirror. Vercel also serves site/ directly.
 name: Deploy static content to Pages
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "site/**"
+      - ".github/workflows/static.yml"
   workflow_dispatch:
 
 permissions:

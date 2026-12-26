@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.KeepBy.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F1F1F3</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/keepby_splash</item>
+        <item name="postSplashScreenTheme">@style/Theme.KeepBy</item>
+    </style>
+
+    <style name="Theme.KeepBy" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

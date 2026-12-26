@@ -1,0 +1,518 @@
+[
+  {
+    "id": "us_amazon_return_01",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Amazon.com\nOrder #114-8829104-5521034\nOrder Date: 12/20/2026\nSony WH-1000XM5 Headphones\nSubtotal: $320.00\nTax: $28.00\nOrder Total: $348.00\nReturn window eligible through 01/31/2027",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 34800,
+    "expectedOrderId": "114-8829104-5521034",
+    "expectedPurchaseDate": "2026-12-20",
+    "expectedExpiryDate": "2027-01-31"
+  },
+  {
+    "id": "us_target_receipt_02",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "TARGET\nReceipt #9920-4410-8831\n12/18/2026\nCeramic Mug Set\nSubtotal $24.99\nSales Tax $2.00\nTOTAL $26.99\nReturn or exchange within 90 days",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 2699,
+    "expectedOrderId": "9920-4410-8831",
+    "expectedPurchaseDate": "2026-12-18"
+  },
+  {
+    "id": "us_bestbuy_return_03",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Best Buy Online\nOrder ID: BBY01-8066123456\nPurchased Jan 02, 2027\nUSB-C Hub\nAmount Paid: $59.99\nReturnable until Jan 17, 2027",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 5999,
+    "expectedOrderId": "BBY01-8066123456",
+    "expectedPurchaseDate": "2027-01-02",
+    "expectedExpiryDate": "2027-01-17"
+  },
+  {
+    "id": "in_amazon_return_04",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Amazon.in Tax Invoice\nInvoice No: IN-DEL4-998812\nOrder Date: 21/12/2026\nMechanical Keyboard\nGST: ₹540.00\nGrand Total: ₹3,539.00\nReturn window closes on 04/01/2027",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 353900,
+    "expectedOrderId": "IN-DEL4-998812",
+    "expectedPurchaseDate": "2026-12-21",
+    "expectedExpiryDate": "2027-01-04"
+  },
+  {
+    "id": "in_flipkart_return_05",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Flipkart\nOrder ID: OD43219876543210\nDate: 19/12/2026\nCotton Hoodie Size L\nDiscount: Rs. 400.00\nTotal Paid: Rs. 1,299.00\n7 days replacement policy",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 129900,
+    "expectedOrderId": "OD43219876543210",
+    "expectedPurchaseDate": "2026-12-19"
+  },
+  {
+    "id": "in_myntra_exchange_06",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Myntra Fashion\nOrder #: MYN77889900\nDelivered: 14 Dec 2026\nRunning Shoes\nMRP: ₹4,999\nNet Payable: ₹2,749\nExchange before 28 Dec 2026",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 274900,
+    "expectedOrderId": "MYN77889900",
+    "expectedPurchaseDate": "2026-12-14",
+    "expectedExpiryDate": "2026-12-28"
+  },
+  {
+    "id": "uk_zara_return_07",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "ZARA UK\nReceipt No: ZR-884120\nDate: 03/04/2027\nWool Coat\nSubtotal: £100.00\nVAT: £20.00\nTotal: £120.00\nRefund accepted within 30 days",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "GBP",
+    "expectedAmountMinor": 12000,
+    "expectedOrderId": "ZR-884120",
+    "expectedPurchaseDate": "2027-04-03"
+  },
+  {
+    "id": "us_ambiguous_date_08",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "ZARA USA\nOrder #ZU-554120\nDate: 03/04/2027\nLinen Shirt\nTotal: $69.50\nReturn accepted within 30 days",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 6950,
+    "expectedOrderId": "ZU-554120",
+    "expectedPurchaseDate": "2027-03-04"
+  },
+  {
+    "id": "de_mediamarkt_return_09",
+    "locale": "de-DE",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "MediaMarkt Online\nRechnung\nOrder ID: MM-2026-7741\nDatum: 22.12.2026\nBluetooth Speaker\nGesamt: 89,99 €\nReturn window 14 days",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "EUR",
+    "expectedAmountMinor": 8999,
+    "expectedOrderId": "MM-2026-7741",
+    "expectedPurchaseDate": "2026-12-22"
+  },
+  {
+    "id": "de_eu_thousands_10",
+    "locale": "de-DE",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "IKEA Deutschland\nOrder: IKEA-DE-440219\n2026-12-10\nOffice Desk\nTotal: € 1.299,00\nReturn receipt required",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "EUR",
+    "expectedAmountMinor": 129900,
+    "expectedOrderId": "IKEA-DE-440219",
+    "expectedPurchaseDate": "2026-12-10"
+  },
+  {
+    "id": "ca_amazon_return_11",
+    "locale": "en-CA",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Amazon.ca\nOrder #702-4411229-8833112\nDate: 2026-12-16\nDesk Lamp\nGrand Total: $44.95\nReturn by 2027-01-15",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 4495,
+    "expectedOrderId": "702-4411229-8833112",
+    "expectedPurchaseDate": "2026-12-16",
+    "expectedExpiryDate": "2027-01-15"
+  },
+  {
+    "id": "au_retail_receipt_12",
+    "locale": "en-AU",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Decathlon Australia\nTax Invoice #DA-99104\nDate: 11/12/2026\nHiking Pack 30L\nTotal Paid: $119.00\nReturn within 30 days with receipt",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 11900,
+    "expectedOrderId": "DA-99104",
+    "expectedPurchaseDate": "2026-12-11"
+  },
+  {
+    "id": "in_swiggy_refund_13",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Instamart Refund Receipt\nBill No: SWG992817\nDate: 23/12/2026\nDamaged item refund\nRefund Amount: ₹345.00\nTotal: ₹345.00",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 34500,
+    "expectedOrderId": "SWG992817",
+    "expectedPurchaseDate": "2026-12-23"
+  },
+  {
+    "id": "uk_johnlewis_receipt_14",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "John Lewis & Partners\nOrder No: JL8819204\nPurchase Date: 18 Dec 2026\nEspresso Grinder\nAmount Paid: £185.00\nExchange or refund allowed",
+    "expectedCategory": "RETURN_REFUND",
+    "expectedCurrency": "GBP",
+    "expectedAmountMinor": 18500,
+    "expectedOrderId": "JL8819204",
+    "expectedPurchaseDate": "2026-12-18"
+  },
+  {
+    "id": "in_croma_warranty_01",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Croma Retail Tax Invoice\nInvoice No: INV-CH-2026-9918\nDate: 15/12/2026\nLG 27in Monitor\nS/N: LG9988221144\n12 months warranty\nGrand Total: Rs. 18,499.00",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 1849900,
+    "expectedOrderId": "INV-CH-2026-9918",
+    "expectedSerial": "LG9988221144",
+    "expectedPurchaseDate": "2026-12-15"
+  },
+  {
+    "id": "in_reliance_digital_imei_02",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Reliance Digital\nTax Invoice\nInv #: RD-26-445512\nDate: 08/12/2026\nGalaxy Smartphone\nIMEI: 356938035643809\nManufacturer Warranty 1 Year\nTotal Paid: ₹54,999.00",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 5499900,
+    "expectedOrderId": "RD-26-445512",
+    "expectedSerial": "356938035643809",
+    "expectedPurchaseDate": "2026-12-08"
+  },
+  {
+    "id": "us_apple_warranty_03",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Apple Store\nOrder Number: W1234567890\nDate: Dec 12, 2026\nMac mini\nSerial No: C02XYZ1234AB\nLimited Warranty 12 months coverage\nTotal: $599.00",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 59900,
+    "expectedOrderId": "W1234567890",
+    "expectedSerial": "C02XYZ1234AB",
+    "expectedPurchaseDate": "2026-12-12"
+  },
+  {
+    "id": "uk_currys_appliance_04",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Currys PC World\nOrder ID: CUR7719283\n05/12/2026\nAir Fryer Pro\nSerial: AF2026UK9921\n24 month guarantee & service center support\nTotal: £149.99",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "GBP",
+    "expectedAmountMinor": 14999,
+    "expectedOrderId": "CUR7719283",
+    "expectedSerial": "AF2026UK9921",
+    "expectedPurchaseDate": "2026-12-05"
+  },
+  {
+    "id": "us_ssd_warranty_05",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Newegg Invoice\nInvoice ID: NW-8842109\n2026-11-30\nNVMe SSD 2TB\nS/N: SN850X991122\n5-year manufacturer warranty\nGrand Total: $139.99",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 13999,
+    "expectedOrderId": "NW-8842109",
+    "expectedSerial": "SN850X991122",
+    "expectedPurchaseDate": "2026-11-30"
+  },
+  {
+    "id": "de_bosch_warranty_06",
+    "locale": "de-DE",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Bosch Home Appliances\nOrder No: BSH-55201\nDate: 02.12.2026\nCordless Drill\nSerial Number: BSH99118822\nExtended warranty 24 months coverage\nTotal: 219,00 €",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "EUR",
+    "expectedAmountMinor": 21900,
+    "expectedOrderId": "BSH-55201",
+    "expectedSerial": "BSH99118822",
+    "expectedPurchaseDate": "2026-12-02"
+  },
+  {
+    "id": "in_water_purifier_07",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Kent Service Center\nBill ID: KNT-2026-771\nDate: 10/11/2026\nRO Purifier AMC Warranty\nSerial: KNT88776655\nWarranty valid 12 months\nAmount Paid: ₹4,200.00",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 420000,
+    "expectedOrderId": "KNT-2026-771",
+    "expectedSerial": "KNT88776655",
+    "expectedPurchaseDate": "2026-11-10"
+  },
+  {
+    "id": "us_costco_tv_08",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Costco Wholesale\nReceipt #: 44918201\n12/01/2026\nOLED 55in TV\nS/N: OL55US991044\nIncludes 2 year warranty & tech support\nTOTAL $1,099.99",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 109999,
+    "expectedOrderId": "44918201",
+    "expectedSerial": "OL55US991044",
+    "expectedPurchaseDate": "2026-12-01"
+  },
+  {
+    "id": "in_laptop_extended_09",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Dell India Store\nOrder #: DL-99881234\nDate: 18/12/2026\nLatitude Laptop + ProSupport Warranty\nSerial: DLSRV77661\nTotal: ₹78,500.00",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 7850000,
+    "expectedOrderId": "DL-99881234",
+    "expectedSerial": "DLSRV77661",
+    "expectedPurchaseDate": "2026-12-18"
+  },
+  {
+    "id": "uk_dyson_guarantee_10",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Dyson UK\nOrder #DY-449012\n14/12/2026\nV12 Vacuum\nSerial No: DYS-UK-77219\n2-year guarantee\nGrand Total: £499.00",
+    "expectedCategory": "WARRANTY",
+    "expectedCurrency": "GBP",
+    "expectedAmountMinor": 49900,
+    "expectedOrderId": "DY-449012",
+    "expectedSerial": "DYS-UK-77219",
+    "expectedPurchaseDate": "2026-12-14"
+  },
+  {
+    "id": "uk_odeon_ticket_01",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "ODEON Cinemas Booking Confirmed\nShowtime: 03/01/2027 19:30\nSeat: G12\nPNR: OD7782K\nTotal: £14.50",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCurrency": "GBP",
+    "expectedAmountMinor": 1450,
+    "expectedCode": "OD7782K",
+    "expectedPurchaseDate": "2027-01-03"
+  },
+  {
+    "id": "in_indigo_boarding_02",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "IndiGo Boarding Pass\nFlight 6E-2041 DEL -> BLR\nDate: 10 Jan 2027\nGate: 14A\nSeat: 12C\nPNR: K9X2LM",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCode": "K9X2LM",
+    "expectedPurchaseDate": "2027-01-10"
+  },
+  {
+    "id": "in_irctc_train_03",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "IRCTC Train E-Ticket\nPNR: 2849102938\nJourney Date: 08/01/2027\nCoach B3 Seat 42\nTotal: ₹1,185.00",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 118500,
+    "expectedCode": "2849102938",
+    "expectedPurchaseDate": "2027-01-08"
+  },
+  {
+    "id": "us_concert_ticket_04",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Ticketmaster Mobile Ticket\nVenue: Red Rocks Amphitheatre\nDate: Feb 14, 2027\nAdmit One\nSeat: B14\nTotal: $89.00",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 8900,
+    "expectedPurchaseDate": "2027-02-14"
+  },
+  {
+    "id": "us_airline_ticket_05",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Delta Air Lines Boarding Pass\nFlight DL402\n01/22/2027\nGate: B7 Seat: 21A\nPNR: DL9K2Q",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCode": "DL9K2Q",
+    "expectedPurchaseDate": "2027-01-22"
+  },
+  {
+    "id": "in_bookmyshow_06",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "PVR INOX Movie Ticket\nVenue: Elante Mall\nShowtime: 27/12/2026 21:00\nSeat: J8, J9\nAmount Paid: ₹640.00",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 64000,
+    "expectedPurchaseDate": "2026-12-27"
+  },
+  {
+    "id": "de_museum_entry_07",
+    "locale": "de-DE",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Deutsches Museum Ticket\nVenue: Munich Main Hall\n2027-01-05\nAdmit 2 Adults\nTotal: EUR 30,00",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCurrency": "EUR",
+    "expectedAmountMinor": 3000,
+    "expectedPurchaseDate": "2027-01-05"
+  },
+  {
+    "id": "uk_conference_pass_08",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Tech Summit London\nMobile Ticket Admit One\nVenue: ExCeL London\nDate: 19 Jan 2027\nGate: East 2\nCode: TSL2027X",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedCode": "TSL2027X",
+    "expectedPurchaseDate": "2027-01-19"
+  },
+  {
+    "id": "us_promo_coupon_01",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Holiday Promo Voucher\nCode: SAVE25NOW\nUse at https://shop.example.com",
+    "expectedCategory": "COUPON",
+    "expectedCode": "SAVE25NOW"
+  },
+  {
+    "id": "in_cafe_wifi_02",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Guest Wi-Fi Access\nNetwork: CafeBrew-5G\nPassword: brewed2026\nValid for 24h",
+    "expectedCategory": "TEMP_CODE"
+  },
+  {
+    "id": "us_gift_card_03",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Digital Gift Card\nPromo Code: GIFT4U99\nBalance: $25.00\nRedeem at https://gift.example.com/redeem",
+    "expectedCategory": "TEMP_CODE",
+    "expectedCurrency": "USD",
+    "expectedAmountMinor": 2500,
+    "expectedCode": "GIFT4U99"
+  },
+  {
+    "id": "in_upi_cashback_coupon_04",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Festive Voucher Coupon\nCode: FLAT150IN\nMin spend ₹500",
+    "expectedCategory": "COUPON",
+    "expectedCurrency": "INR",
+    "expectedAmountMinor": 50000,
+    "expectedCode": "FLAT150IN"
+  },
+  {
+    "id": "uk_courier_tracking_05",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Royal Mail Tracking\nParcel tracking code: RM4482910GB\nTrack online https://tracking.example.co.uk",
+    "expectedCategory": "TEMP_CODE",
+    "expectedCode": "RM4482910GB"
+  },
+  {
+    "id": "us_locker_otp_06",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Parcel Locker Pickup\nOne-time OTP Code: 849210\nLocker #12",
+    "expectedCategory": "TEMP_CODE",
+    "expectedCode": "849210"
+  },
+  {
+    "id": "de_discount_voucher_07",
+    "locale": "de-DE",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Online Gutschein Promo Coupon\nCode: WINTER15\nSave 15,00 €",
+    "expectedCategory": "COUPON",
+    "expectedCurrency": "EUR",
+    "expectedAmountMinor": 1500,
+    "expectedCode": "WINTER15"
+  },
+  {
+    "id": "in_app_discount_08",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Weekend Coupon Offer\nPromo: KEEPSAVE20\nValid until 31/12/2026\nhttps://deals.example.in/terms",
+    "expectedCategory": "COUPON",
+    "expectedCode": "KEEPSAVE20"
+  },
+  {
+    "id": "booked_before_show",
+    "locale": "en-US",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Event ticket\nBooked: 12/20/2026\nShow date: 01/14/2027\nSeat 12 Gate A",
+    "expectedCategory": "EVENT_TICKET",
+    "expectedExpiryDate": "2027-01-15"
+  },
+  {
+    "id": "bill_in",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "City Power\nElectricity bill\nBill date: 01/01/2027\nPrevious balance ₹2200\nAmount due: ₹1299.50\nDue date:\n18/01/2027",
+    "expectedCategory": "BILL",
+    "expectedAmountMinor": 129950,
+    "expectedCurrency": "INR",
+    "expectedExpiryDate": "2027-01-18"
+  },
+  {
+    "id": "stream_plan",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Stream Plus\nMonthly subscription\nPaid: 05 Jan 2027\nRenews on 5 February 2027\nNext charge: $9.99",
+    "expectedCategory": "SUBSCRIPTION",
+    "expectedAmountMinor": 999,
+    "expectedExpiryDate": "2027-02-05"
+  },
+  {
+    "id": "annual_trial",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Cloud Plan\nFree trial ends 2027-03-15\nAnnual plan ₹2499",
+    "expectedCategory": "SUBSCRIPTION",
+    "expectedExpiryDate": "2027-03-15",
+    "expectedAmountMinor": 249900
+  },
+  {
+    "id": "voucher_expiry",
+    "locale": "en-IN",
+    "capturedEpochMs": 1798070400000,
+    "inputText": "Cafe\nUse code: BEAN-42\nIssued 01/01/2027\nValid until 05/01/2027",
+    "expectedCategory": "COUPON",
+    "expectedCode": "BEAN-42",
+    "expectedExpiryDate": "2027-01-05"
+  },
+  {
+    "id": "uk_delivery_before_return",
+    "inputText": "High Street\nReceipt #ABC12345\nPurchased 10/01/2027\nDelivered 12/01/2027\nReturn by\n09/02/2027",
+    "expectedPurchaseDate": "2027-01-10",
+    "expectedExpiryDate": "2027-02-09",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "expectedCategory": "RETURN_REFUND"
+  },
+  {
+    "id": "uk_split_total_window",
+    "inputText": "Town Store\nReceipt\nInvoice No:\nUK-567890\nPurchase date 20/01/2027\nCash £100.00\nGrand Total\n£36.75\nReturn within 30 days",
+    "expectedOrderId": "UK-567890",
+    "expectedExpiryDate": "2027-02-19",
+    "expectedAmountMinor": 3675,
+    "expectedCurrency": "GBP",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "expectedCategory": "RETURN_REFUND"
+  },
+  {
+    "id": "uk_dispatch_not_deadline",
+    "inputText": "City Market\nReceipt 44859\n01/02/2027\nDispatched 02/02/2027",
+    "expectedExpiryDate": "2027-02-15",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "expectedCategory": "RETURN_REFUND"
+  },
+  {
+    "id": "uk_return_only",
+    "inputText": "City Market\nReceipt 44859\nReturn by 28/02/2027",
+    "expectedExpiryDate": "2027-02-28",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000,
+    "expectedCategory": "RETURN_REFUND"
+  },
+  {
+    "id": "uk_warranty_printed",
+    "inputText": "Tool shop\nWarranty certificate\nPurchase date 10/01/2027\nWarranty expires 10/01/2030",
+    "expectedCategory": "WARRANTY",
+    "expectedExpiryDate": "2030-01-10",
+    "locale": "en-GB",
+    "capturedEpochMs": 1798070400000
+  }
+]

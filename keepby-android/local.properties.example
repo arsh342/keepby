@@ -1,0 +1,19 @@
+# Optional. Android Studio generates local.properties with the SDK path.
+# Copy only the lines you need into that ignored file. Keep existing values.
+# sdk.dir=/absolute/path/to/Android/sdk
+
+# Debug always uses test ads. Supply all five active settings for live releases.
+# ADMOB_APP_ID=
+# AD_UNIT_BANNER=
+# AD_UNIT_INTERSTITIAL=
+# AD_UNIT_REWARDED=
+# AD_UNIT_APP_OPEN=
+
+# Optional release signing. Keep the keystore outside this repository.
+# storeFile=
+# storePassword=
+# keyAlias=
+# keyPassword=
+
+# Optional release override for the public retailer rules.
+# RETAILER_RULES_URL=

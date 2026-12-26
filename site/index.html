@@ -1,115 +1,89 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KeepBy — Receipts &amp; Screenshots</title>
-  <meta name="description" content="KeepBy turns temporary screenshots, paper bills and PDF invoices into tracked return deadlines, warranty reminders, calendar events and scheduled cleanup. All OCR and storage stay on your device." />
-  <meta name="theme-color" content="#387AFF" />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <style>
-    :root {
-      --bg: #F1F1F3; --surface: #FCFCFF; --text: #1C1C1E; --variant: #6E6E73;
-      --primary: #387AFF; --on-primary: #FFFFFF; --container: #DCEBFF;
-      --border: #CAC4D0; --radius: 28px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #010102; --surface: #17171A; --text: #F5F5F5; --variant: #98989C;
-        --container: #073B77; --border: #48484A;
-      }
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.6;
-      margin: 0; padding: 48px 20px 64px;
-    }
-    main { max-width: 760px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 36px; }
-    .logo { width: 72px; height: 72px; margin-bottom: 16px; }
-    h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
-    .tagline { color: var(--variant); font-size: 1.1rem; margin: 0 auto; max-width: 560px; }
-    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-    .btn {
-      display: inline-block; padding: 12px 26px; border-radius: 999px;
-      text-decoration: none; font-weight: 600; font-size: 0.95rem;
-    }
-    .btn-primary { background: var(--primary); color: var(--on-primary); }
-    .btn-tonal { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 36px 0; }
-    .card {
-      background: var(--surface); border-radius: var(--radius);
-      padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-    }
-    .card .icon { font-size: 1.6rem; margin-bottom: 8px; }
-    .card h2 { font-size: 1.05rem; margin: 0 0 6px; }
-    .card p { margin: 0; color: var(--variant); font-size: 0.95rem; }
-    .steps { background: var(--surface); border-radius: var(--radius); padding: 26px 28px; margin-bottom: 36px; }
-    .steps h2 { margin-top: 0; font-size: 1.25rem; }
-    .steps ol { margin: 0; padding-left: 22px; color: var(--variant); }
-    .steps li { margin-bottom: 8px; }
-    .steps strong { color: var(--text); }
-    footer { text-align: center; color: var(--variant); font-size: 0.9rem; }
-    footer a { color: var(--primary); }
-    code { background: var(--container); padding: 2px 7px; border-radius: 6px; font-size: 0.9em; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeepBy — Receipts, returns &amp; reminders for Android</title>
+  <meta name="description" content="KeepBy turns receipts and screenshots into return, warranty and payment reminders. Scan or import documents and track deadlines on your Android device.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header class="wrap">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="42" height="42">KeepBy</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#guide">How it works</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
   <main>
-    <header>
-      <img class="logo" src="favicon.svg" alt="KeepBy logo" />
-      <h1>KeepBy: Receipts &amp; Screenshots</h1>
-      <p class="tagline">
-        Every screenshot you save has an expiration date. KeepBy finds it on-device —
-        and reminds you to act before it, and to clean up after it.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href="privacy.html">Privacy Policy</a>
-        <a class="btn btn-tonal" href="retailers.json">Retailer return defaults (JSON)</a>
+    <section class="hero wrap">
+      <div class="intro">
+        <p class="platform">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 18a11 11 0 0 1 22 0z"/><path d="m4 3 4 7m12-7-4 7"/><path class="eyes" d="M7 13h.1m9.8 0h.1"/></svg>
+          For Android
+        </p>
+        <h1>Your receipts,<br><span>right on time.<svg viewBox="0 0 340 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 16Q165 -6 336 12Q177 4 3 19Z"/></svg></span></h1>
+        <p class="lead">Turn receipts and screenshots into reminders for returns, warranties and bills. KeepBy reads the dates right on your phone.</p>
+        <a class="button" href="#guide">See how it works <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+        <p class="note"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>No account needed</p>
       </div>
-    </header>
-
-    <section class="grid" aria-label="What KeepBy tracks">
-      <div class="card">
-        <div class="icon" aria-hidden="true">↩️</div>
-        <h2>Return windows</h2>
-        <p>Shopping screenshots and invoices become countdowns with 72h and 24h alerts before the window closes.</p>
-      </div>
-      <div class="card">
-        <div class="icon" aria-hidden="true">🛡️</div>
-        <h2>Warranty vault</h2>
-        <p>Electronics bills and serial numbers are protected from cleanup, with a 14-day pre-expiry warning and a shareable Claim PDF.</p>
-      </div>
-      <div class="card">
-        <div class="icon" aria-hidden="true">🎟️</div>
-        <h2>Event tickets</h2>
-        <p>One tap sends a ticket to your calendar app — no calendar permission needed.</p>
-      </div>
-      <div class="card">
-        <div class="icon" aria-hidden="true">🔑</div>
-        <h2>Temp codes</h2>
-        <p>Coupons, OTPs, tracking numbers and Wi-Fi codes get one-tap copy or open-link actions, then purge themselves.</p>
+      <div class="showcase" role="img" aria-label="KeepBy Home with a seven-day calendar, alongside sample return and warranty reminders">
+        <div class="orbit"></div>
+        <div class="phone"><img src="home.png" width="1080" height="2424" alt="" fetchpriority="high"></div>
+        <div class="reminder return">
+          <svg viewBox="0 0 24 24"><path d="M4 10h11a5 5 0 0 1 0 10h-4M9 5l-5 5 5 5"/></svg>
+          <div>Return window<small>2 days left</small></div>
+        </div>
+        <div class="reminder warranty">
+          <svg viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zm-4 10 3 3 5-6"/></svg>
+          <div>Warranty saved<small>Covered for 1 year</small></div>
+        </div>
       </div>
     </section>
-
-    <section class="steps">
+    <section id="features" class="wrap">
+      <h2>What you can track</h2>
+      <div class="features">
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h11a5 5 0 0 1 0 10h-4M9 5l-5 5 5 5"/></svg>
+          <h3>Returns</h3>
+          <p>See how long you have to return a purchase. Get a reminder three days before the deadline and another the day before.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zm-4 10 3 3 5-6"/></svg>
+          <h3>Warranties</h3>
+          <p>Keep receipts and serial numbers together. Get a heads-up before coverage ends and export a PDF for a claim.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4zM15 8v1m0 3v1m0 3v1"/></svg>
+          <h3>Event tickets</h3>
+          <p>Turn a ticket screenshot into a calendar event. You choose where to save it without granting calendar access.</p>
+        </div>
+        <div>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m12 12 9-9m-4 4 3 3m-6 0 2 2"/></svg>
+          <h3>Temporary codes</h3>
+          <p>Copy a coupon, tracking number or Wi-Fi code with a tap. Clear expired screenshots when you’re done.</p>
+        </div>
+      </div>
+    </section>
+    <section class="guide wrap" id="guide">
       <h2>How it works</h2>
       <ol>
-        <li><strong>Capture</strong> — share a screenshot to KeepBy, scan a paper bill, pick photos, or import a PDF invoice.</li>
-        <li><strong>On-device OCR</strong> — ML Kit reads the document locally; a deterministic parser extracts dates, totals, order IDs and codes. Nothing is uploaded.</li>
-        <li><strong>Review &amp; track</strong> — confirm the deadline, then get reminders, calendar handoffs and a daily 60-second swipe-to-purge queue that reclaims storage.</li>
+        <li><h3>Add a receipt</h3><p>Scan a paper bill, share a screenshot or import a PDF. If you already know the date, use Quick Add.</p></li>
+        <li><h3>Check the details</h3><p>KeepBy reads the document on your device. Review the dates, amounts and codes before you save.</p></li>
+        <li><h3>Plan your week</h3><p>See upcoming deadlines on Home or in a widget. Set reminders and review expired items in Cleanup.</p></li>
       </ol>
     </section>
-
-    <footer>
-      <p>
-        Android package <code>com.arsh.keepby</code> · Works fully offline ·
-        <a href="privacy.html">Privacy Policy</a> ·
-        <a href="app-ads.txt">app-ads.txt</a>
-      </p>
-      <p>KeepBy is an independent app and is not affiliated with Google or Samsung.</p>
-    </footer>
   </main>
+  <footer class="wrap">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32">KeepBy</a>
+    <nav aria-label="Resources">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="retailers.json">Retailer defaults (JSON)</a>
+      <a href="app-ads.txt">app-ads.txt</a>
+    </nav>
+    <small>KeepBy is an independent Android app and is not affiliated with Google or Samsung.</small>
+  </footer>
 </body>
 </html>
