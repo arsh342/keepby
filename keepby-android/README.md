@@ -18,6 +18,16 @@ The encrypted file covers saved captures, manual deadlines, notes, OCR text, ori
 
 The v1 format uses a random 16-byte salt, PBKDF2-HMAC-SHA256 with 600,000 iterations and Tink streaming AES-GCM-HKDF encryption. Restore validates the entire stream before inserting records. File paths are generated locally. Limits are 10,000 entries, 64 MiB per attachment, 4 GiB total media, 1 MiB metadata per entry and 16 MiB total metadata.
 
+## Version 2.0.0 (6)
+
+- Dialogs now open directly at the bottom of the screen without briefly appearing in the center.
+
+## Version 1.0.5 (5)
+
+- Field labels stay visible while you type in Quick add, Review and Details.
+- Dialogs open at the bottom of the screen and keep actions visible while you scroll. Date and time pickers follow the same layout.
+- Retailer rules open with the store name field focused and use the number keypad for return and warranty periods.
+
 ## Version 1.0.3 (4)
 
 - Scan can open the phone camera if the document scanner is unavailable. KeepBy includes the on-device text recognition model for image and PDF imports.

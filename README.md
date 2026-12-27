@@ -3,7 +3,7 @@
   <h1>KeepBy</h1>
   <p><strong>Turn a receipt, screenshot or PDF into a deadline you can act on.</strong></p>
   <p>
-    <a href="keepby-android/README.md#version-103-4"><img src="https://img.shields.io/badge/version-1.0.3-2456D6" alt="Version 1.0.3"></a>
+    <a href="keepby-android/README.md#version-200-6"><img src="https://img.shields.io/badge/version-2.0.0-2456D6" alt="Version 2.0.0"></a>
     <img src="https://img.shields.io/badge/Android-7.0%2B-26344D?logo=android&logoColor=white" alt="Android 7.0 and later">
     <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-26344D?logo=kotlin&logoColor=white" alt="Kotlin and Jetpack Compose">
   </p>
