@@ -1,5 +1,11 @@
 package com.arsh.keepby.ui.settings
 
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.runtime.LaunchedEffect
+import com.arsh.keepby.ui.components.DialogAction
 import com.arsh.keepby.ui.components.KeepByDialog
 import com.arsh.keepby.R
 import androidx.compose.ui.res.pluralStringResource
@@ -326,7 +332,10 @@ fun SettingsScreen(
             title = { Text(stringResource(R.string.add_rule)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val focus = remember { FocusRequester() }
+                    LaunchedEffect(focus) { focus.requestFocus() }
                     KeepByField(
+                        modifier = Modifier.focusRequester(focus),
                         value = name,
                         onValueChange = { name = it },
                         label = { Text(stringResource(R.string.store_name)) },
@@ -334,12 +343,14 @@ fun SettingsScreen(
                     )
                     KeepByField(
                         value = returnDays,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         onValueChange = { returnDays = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.window_days)) },
                         singleLine = true,
                     )
                     KeepByField(
                         value = warrantyMonths,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         onValueChange = { warrantyMonths = it.filter(Char::isDigit) },
                         label = { Text(stringResource(R.string.warranty_months)) },
                         singleLine = true,
@@ -347,7 +358,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                KeepByButton(
+                DialogAction(
                     onClick = {
                         onRequestAddCustomRule(
                             name,
@@ -360,7 +371,7 @@ fun SettingsScreen(
                 ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                KeepBySecondaryButton(onClick = { showAddRuleDialog = false }) { Text(stringResource(R.string.cancel)) }
+                DialogAction(onClick = { showAddRuleDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -427,8 +438,7 @@ private fun DigestTimeDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.digest_time)) },
         text = { androidx.compose.material3.TimeInput(state = time) },
-        containerColor = MaterialTheme.colorScheme.surface,
-        dismissButton = { KeepBySecondaryButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-        confirmButton = { KeepByButton(onClick = { onSet(time.hour, time.minute) }) { Text(stringResource(R.string.set_time)) } },
+        dismissButton = { DialogAction(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { DialogAction(onClick = { onSet(time.hour, time.minute) }) { Text(stringResource(R.string.set_time)) } },
     )
 }

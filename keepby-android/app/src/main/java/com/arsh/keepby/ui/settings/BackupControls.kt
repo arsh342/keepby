@@ -8,9 +8,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -44,7 +42,7 @@ internal fun BackupDialog(vm: BackupViewModel) {
     }
     vm.message?.let { message ->
         KeepByDialog(onDismissRequest = { vm.message = null }, title = { Text("Vault backup") },
-            text = { Text(message) }, confirmButton = { KeepByButton({ vm.message = null }) { Text("Done") } })
+            text = { Text(message) }, confirmButton = { DialogAction({ vm.message = null }) { Text("Done") } })
     }
     val action = vm.dialog ?: return
     val exporting = action == Transfer.EXPORT
@@ -58,20 +56,20 @@ internal fun BackupDialog(vm: BackupViewModel) {
         securePolicy = SecureFlagPolicy.SecureOn,
         title = { Text(action.label) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
+            Column(verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
                 Text(if (exporting) "Use 12+ characters. KeepBy can’t recover your password."
                     else "Only missing entries will be restored.")
-                OutlinedSecureTextField(password, Modifier.fillMaxWidth(), label = { Text("Backup password") },
-                    shape = androidx.compose.foundation.shape.CircleShape)
+                SecureTextField(password, Modifier.fillMaxWidth(), label = { Text("Backup password") },
+                    colors = keepByFieldColors())
                 if (exporting) {
-                    OutlinedSecureTextField(confirm, Modifier.fillMaxWidth(), label = { Text("Confirm password") },
-                        shape = androidx.compose.foundation.shape.CircleShape, isError = confirm.text.isNotEmpty() && !matches)
+                    SecureTextField(confirm, Modifier.fillMaxWidth(), label = { Text("Confirm password") },
+                        colors = keepByFieldColors(), isError = confirm.text.isNotEmpty() && !matches)
                     if (confirm.text.isNotEmpty() && !matches) Text("Passwords don’t match", color = MaterialTheme.colorScheme.error)
                 }
             }
         },
         confirmButton = {
-            KeepByButton(enabled = valid, onClick = {
+            DialogAction(enabled = valid, onClick = {
                 val intent = Intent(if (exporting) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE)
                     .putExtra(Intent.EXTRA_LOCAL_ONLY, true)
@@ -86,6 +84,6 @@ internal fun BackupDialog(vm: BackupViewModel) {
                 }
             }) { Text(if (exporting) "Choose location" else "Choose backup") }
         },
-        dismissButton = { KeepBySecondaryButton({ vm.dialog = null }) { Text("Cancel") } },
+        dismissButton = { DialogAction({ vm.dialog = null }) { Text("Cancel") } },
     )
 }

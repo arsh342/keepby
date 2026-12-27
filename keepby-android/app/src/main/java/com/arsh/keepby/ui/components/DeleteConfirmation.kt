@@ -36,11 +36,9 @@ internal fun DeleteConfirmation(title: String, manual: Boolean, onKeep: () -> Un
             })
         },
         confirmButton = {
-            if (pending) KeepByButton(::keep) { Text("Undo") }
-            else TextButton(onClick = { pending = true }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            if (pending) DialogAction(::keep) { Text("Undo") }
+            else DialogAction(onClick = { pending = true }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
         },
-        dismissButton = {
-            if (!pending) TextButton(onClick = ::keep) { Text("Keep") }
-        },
+        dismissButton = if (pending) null else ({ DialogAction(onClick = ::keep) { Text("Keep") } }),
     )
 }

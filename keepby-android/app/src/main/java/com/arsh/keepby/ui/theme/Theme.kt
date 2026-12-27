@@ -72,6 +72,7 @@ object KeepByColors {
     val OutlineVariantLight = Color(0xFFCAC4D0)
 
     val CanvasDark = Color(0xFF010102)
+    val DialogDark = Color(0xFF393939)
     val SurfaceDark = Color(0xFF17171A)
     val SurfaceContainerDark = Color(0xFF010102)
     val SurfaceContainerLowDark = Color(0xFF17171A)
@@ -310,6 +311,10 @@ fun KeepByTheme(
 }
 
 object KeepByThemeTokens {
+    val dialogSurface: Color
+        @Composable get() = if (MaterialTheme.colorScheme.surface == KeepByColors.SurfaceDark)
+            KeepByColors.DialogDark else KeepByColors.Paper
+
     val switchOff: Color
         @Composable get() = if (MaterialTheme.colorScheme.surface == KeepByColors.SurfaceDark)
             KeepByColors.InactiveTrackDark else KeepByColors.SwitchOffLight

@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -68,6 +71,31 @@ class ReleaseFlowsTest {
         compose.onNodeWithText("Adjust deadline date").performScrollTo().performClick()
         compose.onNodeWithTag("dialogSurface").assertWidthIsEqualTo(save.right - save.left)
         compose.onNodeWithText("Cancel").performClick()
+    }
+
+    @Test fun shortDialogStartsAtBottomAndOnlyOutsideTapsDismiss() {
+        var visible by mutableStateOf(true)
+        var firstActionY: Float? = null
+        compose.setContent {
+            KeepByTheme {
+                if (visible) com.arsh.keepby.ui.components.KeepByDialog(
+                    onDismissRequest = { visible = false },
+                    title = null,
+                    text = { Text("Message") },
+                    confirmButton = {
+                        val view = LocalView.current
+                        Text("Action", Modifier.onGloballyPositioned {
+                            if (firstActionY == null) firstActionY = it.positionInWindow().y / view.height
+                        })
+                    },
+                )
+            }
+        }
+        compose.onNodeWithText("Message").performTouchInput { click() }
+        compose.onNodeWithTag("dialogSurface").assertIsDisplayed()
+        compose.runOnIdle { assertTrue("First action position: $firstActionY", requireNotNull(firstActionY) > .7f) }
+        compose.onNode(isDialog()).performTouchInput { click(topCenter.copy(y = height * .2f)) }
+        compose.onNodeWithTag("dialogSurface").assertDoesNotExist()
     }
 
     @Test fun undoCancelsRemoval() {

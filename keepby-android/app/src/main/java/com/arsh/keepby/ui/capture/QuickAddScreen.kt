@@ -99,15 +99,16 @@ internal fun QuickAddScreen(
     if (pickingDay) {
         val picker = rememberDatePickerState(initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
         KeepByDateDialog(
+            state = picker,
             onDismissRequest = { pickingDay = false },
             confirmButton = {
-                TextButton(onClick = {
+                DialogAction(onClick = {
                     picker.selectedDateMillis?.let { day = it / 86_400_000L }
                     pickingDay = false
                 }, enabled = picker.selectedDateMillis != null) { Text(stringResource(R.string.done)) }
             },
-            dismissButton = { TextButton(onClick = { pickingDay = false }) { Text(stringResource(R.string.cancel)) } },
-        ) { DatePicker(picker) }
+            dismissButton = { DialogAction(onClick = { pickingDay = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
     if (pickingTime) {
         val picker = rememberTimePickerState(initialHour = time.hour, initialMinute = time.minute)
@@ -115,11 +116,11 @@ internal fun QuickAddScreen(
             onDismissRequest = { pickingTime = false },
             title = { Text(stringResource(R.string.event_start)) },
             text = { TimeInput(picker) },
-            confirmButton = { TextButton(onClick = {
+            confirmButton = { DialogAction(onClick = {
                 minutes = picker.hour * 60 + picker.minute
                 pickingTime = false
             }) { Text(stringResource(R.string.done)) } },
-            dismissButton = { TextButton(onClick = { pickingTime = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { DialogAction(onClick = { pickingTime = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

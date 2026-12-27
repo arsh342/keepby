@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.capture
 
+import com.arsh.keepby.ui.components.DialogAction
 import com.arsh.keepby.ui.components.KeepByDateDialog
 import com.arsh.keepby.ui.components.labelRes
 import com.arsh.keepby.ui.components.screenEdges
@@ -27,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.arsh.keepby.ui.components.KeepByButton
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -178,9 +178,10 @@ internal fun CaptureReviewScreen(
     datePickerTarget?.let { (draftId, initialMs) ->
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = DeadlinePolicy.pickerDay(initialMs))
         KeepByDateDialog(
+            state = pickerState,
             onDismissRequest = { datePickerTarget = null },
             confirmButton = {
-                TextButton(
+                DialogAction(
                     onClick = {
                         pickerState.selectedDateMillis?.let { chosen ->
                             onUpdateDraft(draftId) { d ->
@@ -196,11 +197,9 @@ internal fun CaptureReviewScreen(
                 ) { Text(stringResource(R.string.set_date)) }
             },
             dismissButton = {
-                TextButton(onClick = { datePickerTarget = null }) { Text(stringResource(R.string.cancel)) }
+                DialogAction(onClick = { datePickerTarget = null }) { Text(stringResource(R.string.cancel)) }
             },
-        ) {
-            DatePicker(state = pickerState)
-        }
+        )
     }
 }
 

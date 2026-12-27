@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.detail
 
+import com.arsh.keepby.ui.components.DialogAction
 import com.arsh.keepby.ui.components.KeepByDateDialog
 import com.arsh.keepby.ui.components.screenEdges
 import com.arsh.keepby.domain.reminder.DeadlinePolicy
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.arsh.keepby.ui.components.KeepByButton
-import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.arsh.keepby.ui.components.DestructiveButton
@@ -327,9 +327,10 @@ fun DetailScreen(
     if (showDatePicker) {
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = DeadlinePolicy.pickerDay(eventStart ?: expiryMs))
         KeepByDateDialog(
+            state = pickerState,
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
-                TextButton(
+                DialogAction(
                     onClick = {
                         pickerState.selectedDateMillis?.let { chosen ->
                             if (manual) {
@@ -346,11 +347,9 @@ fun DetailScreen(
                 ) { Text(stringResource(R.string.set_date)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) }
+                DialogAction(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) }
             },
-        ) {
-            DatePicker(state = pickerState)
-        }
+        )
     }
 }
 

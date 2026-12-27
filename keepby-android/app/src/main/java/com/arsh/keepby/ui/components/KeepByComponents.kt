@@ -527,12 +527,12 @@ fun RewardedUnlockDialog(
             }
         },
         confirmButton = {
-            KeepByButton(onClick = onWatchVideo, enabled = adReady) {
+            DialogAction(onClick = onWatchVideo, enabled = adReady) {
                 Text(stringResource(R.string.watch_video))
             }
         },
         dismissButton = {
-            KeepBySecondaryButton(onClick = onDismiss) {
+            DialogAction(onClick = onDismiss) {
                 Text(stringResource(R.string.cancel))
             }
         },

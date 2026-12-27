@@ -11,6 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -91,21 +95,50 @@ internal fun KeepByField(
     minLines: Int = 1,
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
 ) {
-    val palette = MaterialTheme.colorScheme
-    OutlinedTextField(
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val ink = MaterialTheme.colorScheme.onSurface
+    BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
-        label = label,
+        modifier = modifier.fillMaxWidth(),
+        interactionSource = source,
         singleLine = singleLine,
         minLines = minLines,
         keyboardOptions = keyboardOptions,
-        shape = if (singleLine) CircleShape else MaterialTheme.shapes.large,
-        colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = palette.outlineVariant.copy(alpha = .65f),
-            focusedBorderColor = palette.primary,
-            unfocusedLabelColor = palette.onSurfaceVariant,
-        ),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = ink, fontFeatureSettings = "tnum"),
+        cursorBrush = SolidColor(ink),
+        decorationBox = { input ->
+            Column {
+                CompositionLocalProvider(LocalContentColor provides ink.copy(alpha = .78f)) {
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium, label)
+                }
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = KeepByThemeTokens.touchTarget)
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) { input() }
+                HorizontalDivider(
+                    thickness = if (focused) 2.dp else 1.dp,
+                    color = if (focused) ink else ink.copy(alpha = .48f),
+                )
+            }
+        },
+    )
+}
+
+@Composable
+internal fun keepByFieldColors(): TextFieldColors {
+    val ink = MaterialTheme.colorScheme.onSurface
+    return TextFieldDefaults.colors(
+        focusedContainerColor = Color.Transparent,
+        unfocusedContainerColor = Color.Transparent,
+        errorContainerColor = Color.Transparent,
+        cursorColor = ink,
+        focusedIndicatorColor = ink,
+        unfocusedIndicatorColor = ink.copy(alpha = .48f),
+        focusedLabelColor = ink,
+        unfocusedLabelColor = ink.copy(alpha = .78f),
     )
 }
 

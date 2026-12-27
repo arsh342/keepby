@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.navigation
 
+import com.arsh.keepby.ui.components.DialogAction
 import com.arsh.keepby.ui.components.KeepByDialog
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -392,7 +393,7 @@ fun KeepByNavHost(
                 )
             },
             confirmButton = {
-                KeepByButton(
+                DialogAction(
                     onClick = {
                         requestRewarded(RewardPlacement.BULK_BATCH_IMPORT) {
                             captureVm.unlockAndProcessFullBatch()
@@ -401,7 +402,7 @@ fun KeepByNavHost(
                 ) { Text("Unlock all") }
             },
             dismissButton = {
-                KeepBySecondaryButton(onClick = { captureVm.processOnlyFirstFive() }) {
+                DialogAction(onClick = { captureVm.processOnlyFirstFive() }) {
                     Text("Process first 5")
                 }
             },
@@ -913,8 +914,8 @@ internal fun ReminderOffer(onEnable: () -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Get deadline reminders?") },
         text = { Text("Get deadline alerts and a daily summary when needed.") },
-        confirmButton = { KeepByButton(onClick = onEnable) { Text("Continue") } },
-        dismissButton = { KeepBySecondaryButton(onClick = onDismiss) { Text("Not now") } },
+        confirmButton = { DialogAction(onClick = onEnable) { Text("Continue") } },
+        dismissButton = { DialogAction(onClick = onDismiss) { Text("Not now") } },
     )
 }
 

@@ -127,6 +127,16 @@ font scale.
   no borders, no shadow). Shadow reserved strictly for floating chrome:
   navbar pill + FAB (6dp), active dragged Cleanup card.
 
+### Dialogs and inputs
+
+Use the bottom-aligned KeepByDialog with page margins, a 28 dp radius and
+white or dark grey (`#393939`) surface. Keep the dialog body scrollable above
+the fixed action row. Use equal-width DialogAction buttons with a 16 dp
+divider when there are two actions. Destructive actions retain error colour.
+Use KeepByField for forms with a permanent label, a 48 dp input area and a
+neutral underline that thickens on focus. Vault search keeps its rounded
+surface. Backup passwords use secure fields and a secure dialog window.
+
 ## 5. Iconography System
 
 Three sources, no icon font, no `material-icons-extended`:

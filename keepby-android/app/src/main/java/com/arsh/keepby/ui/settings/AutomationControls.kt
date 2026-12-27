@@ -1,5 +1,6 @@
 package com.arsh.keepby.ui.settings
 
+import com.arsh.keepby.ui.components.DialogAction
 import com.arsh.keepby.ui.components.KeepByDialog
 import com.arsh.keepby.R
 import androidx.compose.ui.res.stringResource
@@ -9,8 +10,6 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -116,7 +115,7 @@ private fun CalendarControl(auto: Automation, selected: String?, failed: Boolean
     choices?.let { list ->
         KeepByDialog(onDismissRequest = { choices = null }, title = { Text(stringResource(R.string.choose_calendar)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (list.isEmpty()) Text("Add a writable calendar in Android settings.")
                     list.forEach { target ->
                         KeepBySecondaryButton(onClick = { choose(target.key) }, modifier = Modifier.fillMaxWidth()) {
@@ -124,6 +123,6 @@ private fun CalendarControl(auto: Automation, selected: String?, failed: Boolean
                         }
                     }
                 }
-            }, confirmButton = { TextButton(onClick = { choices = null }) { Text(stringResource(R.string.cancel)) } })
+            }, confirmButton = { DialogAction(onClick = { choices = null }) { Text(stringResource(R.string.cancel)) } })
     }
 }
