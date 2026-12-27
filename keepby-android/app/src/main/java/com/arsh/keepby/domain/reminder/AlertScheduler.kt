@@ -131,8 +131,7 @@ class ExpirySweepWorker(
                     }
                     AlertScheduler.STAGE_WARRANTY -> "Warranty ending soon" to "Expires on $date."
                     AlertScheduler.STAGE_EVENT_24H -> "Upcoming event" to "Your ticket is ready in KeepBy."
-                    AlertScheduler.STAGE_RETURN_24H -> "Final 24h" to "Return window closes $date."
-                    else -> "Closing in 3 days" to "Return window closes $date."
+                    else -> returnAlertTitle(expiry, now) to "Return window closes $date."
                 }
                 val posted = container.prefsStore.withLockSetting { locked ->
                     notifier.postDeadlineAlert(
@@ -204,5 +203,15 @@ class ExpirySweepWorker(
         }
 
         return Result.success()
+    }
+}
+
+internal fun returnAlertTitle(expiry: Long, now: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): String {
+    fun date(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+    val days = date(expiry).toEpochDay() - date(now).toEpochDay()
+    return when (days) {
+        0L -> "Return closes today"
+        1L -> "Return closes tomorrow"
+        else -> "Return closes in $days days"
     }
 }

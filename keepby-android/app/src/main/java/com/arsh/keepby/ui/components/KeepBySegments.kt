@@ -25,7 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.rememberTextMeasurer
 
 /** GameVault-style sliding selection. Wrap groups that would truncate labels. */
 @Composable
@@ -38,12 +38,12 @@ internal fun <T> KeepBySegments(
     val feedback = LocalHapticFeedback.current
     BoxWithConstraints(modifier.fillMaxWidth().selectableGroup()) {
         val available = maxWidth
-        val minimum = when {
-            options.any { it.second.length >= 12 } -> 112.dp
-            options.size >= 5 -> 73.dp
-            else -> 65.dp
-        } * LocalDensity.current.fontScale
-        val columns = (maxWidth / minimum).toInt().coerceIn(1, options.size)
+        if (options.isEmpty()) return@BoxWithConstraints
+        val style = MaterialTheme.typography.bodyMedium
+        val measurer = rememberTextMeasurer()
+        val widest = options.maxOf { measurer.measure(it.second, style, softWrap = false).size.width }
+        val minimum = with(LocalDensity.current) { widest.toDp() + 16.dp }.coerceAtLeast(KeepByThemeTokens.touchTarget)
+        val columns = ((available - 8.dp) / minimum).toInt().coerceIn(1, options.size)
         val rows = (options.size + columns - 1) / columns
         val perRow = (options.size + rows - 1) / rows
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -84,7 +84,7 @@ internal fun <T> KeepBySegments(
                             ) {
                                 Text(
                                     title,
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                                    style = style,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Center,
                                 )

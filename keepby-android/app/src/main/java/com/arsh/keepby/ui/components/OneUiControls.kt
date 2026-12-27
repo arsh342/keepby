@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.arsh.keepby.ui.theme.SemanticPair
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -54,6 +53,21 @@ internal fun KeepByButton(
         content = content,
     )
 }
+
+@Composable
+internal fun DestructiveButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) = KeepByButton(
+    onClick, modifier, enabled,
+    colors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    ),
+    content = content,
+)
 
 @Composable
 internal fun KeepBySecondaryButton(
@@ -100,7 +114,6 @@ internal fun ImportOption(
     title: String,
     detail: String,
     icon: ImageVector,
-    tone: SemanticPair,
     onClick: () -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -115,6 +128,7 @@ internal fun ImportOption(
         interactionSource = source,
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val tone = KeepByThemeTokens.semantics.neutral
             Surface(color = tone.container, shape = CircleShape) {
                 Icon(icon, null, Modifier.padding(11.dp).size(24.dp), tint = tone.content)
             }

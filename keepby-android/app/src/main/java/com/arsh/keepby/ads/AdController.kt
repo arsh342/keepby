@@ -321,7 +321,7 @@ class AdController(
         preload(_appOpenReady, BuildConfig.AD_UNIT_APP_OPEN, gateway::preloadAppOpen)
     }
 
-    fun tryShowInterstitial(activity: Activity, onComplete: () -> Unit) {
+    fun tryShowInterstitial(activity: Activity, onSkipped: () -> Unit) {
         scope.launch {
             val prefs = prefsStore.snapshot()
             val lastMs = prefsStore.getLastInterstitialMs()
@@ -332,7 +332,7 @@ class AdController(
                 (nowMs - lastMs >= INTERSTITIAL_COOLDOWN_MS)
 
             if (!allowed || activity.isDestroyed || activity.isFinishing) {
-                activity.runOnUiThread(onComplete)
+                if (!activity.isDestroyed && !activity.isFinishing) activity.runOnUiThread(onSkipped)
                 return@launch
             }
             prefsStore.setLastInterstitialMs(nowMs)
@@ -340,7 +340,6 @@ class AdController(
                 _interstitialReady.value = false
                 gateway.showInterstitial(activity) {
                     preload(_interstitialReady, BuildConfig.AD_UNIT_INTERSTITIAL, gateway::preloadInterstitial)
-                    onComplete()
                 }
             }
         }

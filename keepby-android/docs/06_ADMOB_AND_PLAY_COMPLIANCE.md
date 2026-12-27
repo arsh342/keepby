@@ -30,7 +30,7 @@ Run `./gradlew :app:checkReleaseAds` before packaging. Release builds validate t
 | **Rewarded Video** (Primary eCPM) | (1) Warranty Claim PDF Dossier export, (2) Bulk batch import >5 items per sweep, (3) Custom retailer rule slots beyond free 2, (4) Daily triage streak recovery | Blocking basic single-item capture, viewing saved receipts, or reading countdowns | Strictly user opt-in with value disclosure sheet |
 | **Interstitial** | End of a full completed daily triage queue; end of completed batch import summary | App launch, camera/scanner launch, editing dates, tapping Calendar/Copy chips | Minimum `240s` (4 min) cooldown; skipped on first session |
 | **App Open** | Foreground return after ≥5 min in background (`MainActivity.onStart`; shipped implementation) | First start ever; immediately returning from Share-sheet/deep-link intents; while a consent form is pending | Max `2` impressions per calendar day; post-onboarding only (also skipped on first install session) |
-| **Inline adaptive banner** | Unfiltered Home and Vault lists with six or more items | Empty states, search, filters, Cleanup, Quick add, Review, Detail and Settings | One separated slot after item five, up to 120dp high. Wait for full clearance from floating controls before loading. Hide during focused search, split detail and the reminder offer. |
+| **Inline adaptive banner** | Home after three records when a fourth follows, populated Vault below categories, Insights below populated summaries, completed Cleanup statistics when the interstitial is skipped | Empty states, search, filters, active Cleanup deck, streak recovery offer, Quick add, Review, Detail and Settings | One slot per screen, up to 120dp high. Wait for full clearance from floating controls before loading. Hide during focused search, split detail and the reminder offer. |
 
 ## Invalid Traffic Rules (Hackathon Rule 10.1 / 10.2)
 
@@ -61,7 +61,7 @@ When the SDK provides a paid event for a test ad, debug builds log its format, v
 
 ## Placement evaluation
 
-The release still uses the original four formats. Settings → Local diagnostics is opt-in. Toggle it off to delete its records. No report is sent to the developer. Debug events are test data. For publisher-wide performance use AdMob reporting and Play Console retention reports. Home and Vault currently share a banner unit ID. Separate unit IDs would be needed for placement-level comparisons in standard AdMob ad unit reports.
+The release still uses the original four formats. Settings → Local diagnostics is opt-in. Toggle it off to delete its records. No report is sent to the developer. Debug events are test data. For publisher-wide performance use AdMob reporting and Play Console retention reports. Home, Vault, Insights and Cleanup results share a banner unit ID. Local diagnostics separate the four placements. Separate unit IDs would be needed for placement-level comparisons in standard AdMob ad unit reports.
 
 - The device report records SDK impressions, reward grants and estimated paid callbacks by placement. Amounts are summed in micros per currency. Grant rate uses earned rewards divided by impressions, without credit for loads or failed shows. Partial windows and late callbacks can distort estimates.
 - Compare the fraction of active days followed by another visit exactly one or seven local dates later. Exclude dates whose follow-up window is still open. These are observations on one installation. They do not measure a causal effect or retention across a cohort.

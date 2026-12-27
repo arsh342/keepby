@@ -72,28 +72,12 @@ import com.arsh.keepby.core.util.Formatters
 import com.arsh.keepby.data.db.CaptureEntity
 import com.arsh.keepby.ui.theme.KeepByIcons
 import com.arsh.keepby.ui.theme.KeepByThemeTokens
-import com.arsh.keepby.ui.theme.SemanticPair
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToInt
-
-@Composable
-fun categorySemanticPair(category: CaptureCategory): SemanticPair {
-    val s = KeepByThemeTokens.semantics
-    return when (category) {
-        CaptureCategory.RETURN_REFUND -> s.safe
-        CaptureCategory.WARRANTY -> s.warranty
-        CaptureCategory.EVENT_TICKET -> s.event
-        CaptureCategory.BILL -> s.soon
-        CaptureCategory.SUBSCRIPTION -> s.warranty
-        CaptureCategory.COUPON -> s.safe
-        CaptureCategory.REMINDER -> s.event
-        CaptureCategory.TEMP_CODE -> s.tempCode
-    }
-}
 
 fun categoryIcon(category: CaptureCategory): ImageVector = when (category) {
     CaptureCategory.RETURN_REFUND -> KeepByIcons.Inbox
@@ -108,7 +92,7 @@ fun categoryIcon(category: CaptureCategory): ImageVector = when (category) {
 
 @Composable
 fun CategoryTag(category: CaptureCategory, modifier: Modifier = Modifier) {
-    val colors = categorySemanticPair(category)
+    val colors = KeepByThemeTokens.semantics.neutral
     Surface(
         modifier = modifier,
         color = colors.container,
@@ -136,10 +120,8 @@ fun CountdownPill(
     val label = Formatters.formatCountdown(expiryEpochMs, nowEpochMs, category, status,
         resources = androidx.compose.ui.platform.LocalResources.current)
     val pair = when (urgency) {
-        UrgencyLevel.EXPIRED, UrgencyLevel.URGENT -> s.urgent
-        UrgencyLevel.SOON -> s.soon
-        UrgencyLevel.PROTECTED -> s.warranty
-        UrgencyLevel.SAFE -> s.safe
+        UrgencyLevel.EXPIRED, UrgencyLevel.URGENT -> s.accent
+        UrgencyLevel.SOON, UrgencyLevel.PROTECTED, UrgencyLevel.SAFE -> s.neutral
     }
     Surface(
         modifier = modifier,
@@ -170,7 +152,7 @@ fun ThumbnailImage(
             null
         }
     }
-    val colors = categorySemanticPair(category)
+    val colors = KeepByThemeTokens.semantics.neutral
     Box(
         modifier = modifier.background(colors.container),
         contentAlignment = Alignment.Center,
@@ -245,9 +227,9 @@ fun TriageSwipeCard(
     }
 
     val overlayPair = when (activeDir) {
-        TriageSwipeDirection.LEFT_DELETE -> semantics.urgent
-        TriageSwipeDirection.RIGHT_SNOOZE -> semantics.safe
-        TriageSwipeDirection.UP_WARRANTY -> semantics.warranty
+        TriageSwipeDirection.LEFT_DELETE -> semantics.danger
+        TriageSwipeDirection.RIGHT_SNOOZE -> semantics.neutral
+        TriageSwipeDirection.UP_WARRANTY -> semantics.accent
         null -> null
     }
     val overlayLabel = when (activeDir) {

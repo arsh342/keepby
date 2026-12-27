@@ -3,7 +3,11 @@
         <item name="android:layout_height">match_parent</item>
         <item name="android:maxLines">1</item>
     </style>
-    <style name="WidgetDay">
+    <style name="WidgetText" />
+    <style name="WidgetStrong">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="WidgetDay" parent="WidgetText">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_height">wrap_content</item>
@@ -17,7 +21,7 @@
     <string name="widget_add">+ Add</string>
     <string name="widget_calendar">Calendar</string>
     <string name="widget_insights">Insights</string>
-    <style name="WidgetAction">
+    <style name="WidgetAction" parent="WidgetStrong">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">48dp</item>
         <item name="android:paddingLeft">8dp</item>
@@ -27,6 +31,5 @@
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textStyle">bold</item>
     </style>
 </resources>

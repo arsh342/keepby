@@ -5,12 +5,14 @@ import android.graphics.Bitmap
 import androidx.core.graphics.scale
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.webkit.MimeTypeMap
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
+
+class ImportFailure(val reason: String) : IOException(reason)
 
 /**
  * Copies picked/shared images and PDFs immediately into app-private storage (filesDir/captures/)
@@ -26,16 +28,14 @@ class PrivateMediaStore(private val context: Context) {
     private val exportsDir: File
         get() = File(context.cacheDir, "exports").apply { mkdirs() }
 
-    fun detectMimeType(uri: Uri): String {
-        val resolved = context.contentResolver.getType(uri)
-        if (!resolved.isNullOrBlank()) return resolved
-        val ext = MimeTypeMap.getFileExtensionFromUrl(uri.toString()).orEmpty().lowercase()
-        return when (ext) {
-            "pdf" -> "application/pdf"
-            "png" -> "image/png"
-            "webp" -> "image/webp"
-            else -> "image/jpeg"
-        }
+    // Some document providers return application/octet-stream or no MIME type.
+    private fun detectMimeType(file: File): String {
+        val header = ByteArray(5)
+        file.inputStream().use { it.read(header) }
+        if (header.contentEquals("%PDF-".toByteArray())) return "application/pdf"
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        return bounds.outMimeType ?: throw ImportFailure("Choose a readable image or unlocked PDF.")
     }
 
     fun extensionForMime(mimeType: String): String = when {
@@ -46,13 +46,13 @@ class PrivateMediaStore(private val context: Context) {
     }
 
     suspend fun importUri(uri: Uri): ImportedMedia = withContext(Dispatchers.IO) {
-        val mimeType = detectMimeType(uri)
-        val ext = extensionForMime(mimeType)
         val id = UUID.randomUUID().toString()
-        val target = File(capturesDir, "$id.$ext")
+        val pending = File(capturesDir, "$id.part")
+        val mimeType: String
+        val target: File
         val bytes = try {
-            context.contentResolver.openInputStream(uri)?.use { input ->
-                target.outputStream().use { output ->
+            val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+                pending.outputStream().use { output ->
                     val buffer = ByteArray(64 * 1024)
                     var total = 0L
                     while (true) {
@@ -60,15 +60,19 @@ class PrivateMediaStore(private val context: Context) {
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count
-                        if (total > 64L * 1024 * 1024) throw java.io.IOException("File exceeds 64 MB")
+                        if (total > 64L * 1024 * 1024) throw ImportFailure("Choose a file up to 64 MB.")
                         output.write(buffer, 0, count)
                     }
-                    if (total == 0L) throw java.io.IOException("Empty file")
+                    if (total == 0L) throw ImportFailure("The file is empty.")
                     total
                 }
-            } ?: throw java.io.IOException("Unable to open source")
+            } ?: throw ImportFailure("Select the file again to grant access.")
+            mimeType = detectMimeType(pending)
+            target = File(capturesDir, "$id.${extensionForMime(mimeType)}")
+            if (!pending.renameTo(target)) throw IOException("Could not store attachment")
+            copied
         } catch (error: Exception) {
-            target.delete()
+            pending.delete()
             throw error
         }
 

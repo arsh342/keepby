@@ -17,12 +17,28 @@ import com.arsh.keepby.ui.components.scheduleLabel
 import com.arsh.keepby.ui.components.KeepByField
 import com.arsh.keepby.ui.components.KeepBySecondaryButton
 
+// A half-width field needs room for the label, value and rounded insets.
+@Composable
+internal fun FieldPair(content: @Composable FlowRowScope.() -> Unit) {
+    val gap = com.arsh.keepby.ui.theme.KeepByThemeTokens.sectionGap
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val minimum = 156.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            maxItemsInEachRow = if (maxWidth >= minimum * 2 + gap) 2 else 1,
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
+            content = content,
+        )
+    }
+}
+
 @Composable
 internal fun ScheduleFields(category: CaptureCategory, value: DeadlineOptions, change: (DeadlineOptions) -> Unit) {
     if (category.tracksCost) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FieldPair {
             KeepByField(value.amount, { change(value.copy(amount = it)) },
-                { Text(stringResource(R.string.amount)) }, Modifier.weight(1.7f), singleLine = true,
+                { Text(stringResource(R.string.amount)) }, Modifier.weight(1f), singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             KeepByField(value.currency, { change(value.copy(currency = it.trim().uppercase())) },
                 { Text(stringResource(R.string.currency)) }, Modifier.weight(1f), singleLine = true)

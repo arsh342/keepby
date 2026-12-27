@@ -12,7 +12,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import com.arsh.keepby.ui.components.DestructiveButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,7 +66,7 @@ import kotlin.math.roundToLong
  * Editable OCR Capture Review screen.
  * Policy: ZERO banner ads here to keep user correction and save paths completely clean.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun CaptureReviewScreen(
     onOptionsChanged: (String, DeadlineOptions) -> Unit,
@@ -78,7 +86,7 @@ internal fun CaptureReviewScreen(
         Column(modifier = Modifier.fillMaxSize()) {
 
             val count = state.drafts.size
-            Box(Modifier.padding(top = edges.calculateTopPadding() + 8.dp)
+            Box(Modifier.padding(top = edges.calculateTopPadding() + KeepByThemeTokens.pageMargin)
                 .padding(horizontal = KeepByThemeTokens.pageMargin)) {
                 PageHeading(
                     title = if (count > 1) "Review $count items" else "Review details",
@@ -90,12 +98,12 @@ internal fun CaptureReviewScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = KeepByThemeTokens.pageMargin, vertical = 8.dp),
-                    color = KeepByThemeTokens.semantics.urgent.container,
+                    color = KeepByThemeTokens.semantics.danger.container,
                     shape = MaterialTheme.shapes.medium,
                 ) {
                     Text(
                         text = err,
-                        color = KeepByThemeTokens.semantics.urgent.content,
+                        color = KeepByThemeTokens.semantics.danger.content,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(12.dp),
                     )
@@ -111,53 +119,47 @@ internal fun CaptureReviewScreen(
                     modifier = Modifier.weight(1f),
                 )
             } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(start = KeepByThemeTokens.pageMargin, end = KeepByThemeTokens.pageMargin, top = 8.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    items(state.drafts, key = { it.id }) { draft ->
-                        DraftEditorCard(
-                            draft = draft,
-                            duplicate = state.duplicates[draft.id],
-                            options = state.options[draft.id],
-                            onOptionsChanged = { onOptionsChanged(draft.id, it) },
-                            onUpdate = { transform -> onUpdateDraft(draft.id, transform) },
-                            onPickExpiryDate = { datePickerTarget = draft.id to (draft.parsed.eventStartEpochMs ?: draft.parsed.expiryEpochMs) },
-                            onDiscard = { onDiscardDraft(draft.id) },
-                        )
-                    }
-                }
-
-                Surface(
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 1.dp,
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = edges.calculateBottomPadding())
-                            .padding(horizontal = KeepByThemeTokens.pageMargin, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                val background = MaterialTheme.colorScheme.background
+                val clear = background.copy(alpha = 0f)
+                val gap = KeepByThemeTokens.sectionGap
+                val density = LocalDensity.current
+                var actionHeight by remember { mutableStateOf(0) }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = KeepByThemeTokens.pageMargin, end = KeepByThemeTokens.pageMargin,
+                            top = gap, bottom = with(density) { actionHeight.toDp() } + gap,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(gap),
                     ) {
-                        KeepBySecondaryButton(
-                            onClick = onCancelAll, enabled = !state.saving,
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = KeepByThemeTokens.touchTarget),
-                        ) {
+                        items(state.drafts, key = { it.id }) { draft ->
+                            DraftEditorCard(
+                                draft = draft,
+                                duplicate = state.duplicates[draft.id],
+                                options = state.options[draft.id],
+                                onOptionsChanged = { onOptionsChanged(draft.id, it) },
+                                onUpdate = { transform -> onUpdateDraft(draft.id, transform) },
+                                onPickExpiryDate = { datePickerTarget = draft.id to (draft.parsed.eventStartEpochMs ?: draft.parsed.expiryEpochMs) },
+                                onDiscard = { onDiscardDraft(draft.id) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.fillMaxWidth().height(gap).background(Brush.verticalGradient(listOf(background, clear))))
+                    Row(
+                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                            .onSizeChanged { actionHeight = it.height }
+                            .background(Brush.verticalGradient(0f to clear, .25f to background.copy(alpha = .9f), 1f to background))
+                            .padding(bottom = if (WindowInsets.isImeVisible) 0.dp else edges.calculateBottomPadding())
+                            .padding(horizontal = KeepByThemeTokens.pageMargin, vertical = gap),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DestructiveButton(onCancelAll, Modifier.weight(1f), enabled = !state.saving && !state.isProcessing) {
                             Text(stringResource(R.string.discard))
                         }
-                        KeepByButton(
-                            onClick = onSaveAll,
-                            enabled = state.canSave,
-                            modifier = Modifier
-                                .weight(1.5f)
-                                .heightIn(min = KeepByThemeTokens.touchTarget),
-                        ) {
-                            Text(
-                                if (state.drafts.size > 1) "Save ${state.drafts.size} deadlines" else stringResource(R.string.save_deadline),
-                            )
+                        KeepByButton(onSaveAll, Modifier.weight(1.5f), enabled = state.canSave) {
+                            Text(if (count > 1) "Save $count deadlines" else stringResource(R.string.save_deadline))
                         }
                     }
                 }
@@ -225,8 +227,8 @@ private fun DraftEditorCard(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -243,7 +245,7 @@ private fun DraftEditorCard(
                     Text(
                         text = if (parsed.confidence < 0.6f) "Needs quick check" else "Parsed on device",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (parsed.confidence < 0.6f) s.soon.content else s.safe.content,
+                        color = s.neutral.content,
                     )
                     Text(
                         text = Formatters.formatBytes(draft.fileSizeBytes),
@@ -252,16 +254,16 @@ private fun DraftEditorCard(
                     )
                 }
                 IconButton(onClick = onDiscard) {
-                    Icon(KeepByIcons.DeleteSweep, contentDescription = "Discard draft", tint = s.urgent.content)
+                    Icon(KeepByIcons.DeleteSweep, contentDescription = "Discard draft", tint = s.danger.content)
                 }
             }
 
             if (duplicate != null) {
-                Surface(color = s.soon.container, shape = MaterialTheme.shapes.medium) {
+                Surface(color = s.neutral.container, shape = MaterialTheme.shapes.medium) {
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                        Text(duplicate, color = s.soon.content, style = MaterialTheme.typography.titleMedium)
-                        Text("Saving will keep both copies.", color = s.soon.content)
-                        TextButton(onClick = onDiscard) { Text("Discard this copy") }
+                        Text(duplicate, color = s.neutral.content, style = MaterialTheme.typography.titleMedium)
+                        Text("Saving will keep both copies.", color = s.neutral.content)
+                        TextButton(onClick = onDiscard) { Text("Discard this copy", color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
@@ -278,7 +280,7 @@ private fun DraftEditorCard(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FieldPair {
                 KeepByField(
                     value = parsed.vendor.orEmpty(),
                     onValueChange = { v -> onUpdate { d -> d.copy(parsed = d.parsed.copy(vendor = v)) } },
@@ -329,7 +331,7 @@ private fun DraftEditorCard(
                 ScheduleFields(parsed.category, options, onOptionsChanged)
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FieldPair {
                 if (parsed.category != CaptureCategory.COUPON) KeepByField(
                     value = parsed.orderId.orEmpty(),
                     onValueChange = { v -> onUpdate { d -> d.copy(parsed = d.parsed.copy(orderId = v.ifBlank { null })) } },
@@ -365,7 +367,7 @@ private fun DraftEditorCard(
                 Text(
                     text = parsed.warnings.joinToString(" "),
                     style = MaterialTheme.typography.labelSmall,
-                    color = s.soon.content,
+                    color = s.neutral.content,
                 )
             }
         }

@@ -163,6 +163,8 @@
     <string name="choose_folder">फ़ोल्डर चुनें</string>
     <string name="choose_calendar">कैलेंडर चुनें</string>
     <string name="reconnect">कैलेंडर फिर जोड़ें</string>
+    <string name="cleanup_complete">सफ़ाई पूरी हुई</string>
+    <string name="cleanup_totals">%1$d की समीक्षा हुई · %2$d हटाए गए</string>
     <string name="nothing_cleanup">सफ़ाई के लिए कुछ नहीं</string>
     <string name="details">विवरण</string>
     <string name="notes">नोट्स</string>

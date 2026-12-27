@@ -81,9 +81,8 @@ android {
         minSdk = 24
         buildConfigField("String", "PRIVACY_URL", "\"$website/privacy.html\"")
         targetSdk = 36
-        // Closed testing used version code 2. Never reuse an uploaded code.
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

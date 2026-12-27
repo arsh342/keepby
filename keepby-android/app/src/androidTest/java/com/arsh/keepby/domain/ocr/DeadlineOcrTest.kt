@@ -26,9 +26,45 @@ import java.util.Locale
 
 @RunWith(AndroidJUnit4::class)
 class DeadlineOcrTest {
+    private fun contentUri(app: Context, file: java.io.File) =
+        androidx.core.content.FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", file)
+
+    @Test fun cameraUriKeepsBothRecognizedAndBlankPhotos() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<com.arsh.keepby.KeepByApp>()
+        val dir = java.io.File(app.cacheDir, "scan").apply { mkdirs() }
+        val file = java.io.File.createTempFile("receipt-", ".jpg", dir)
+        try {
+            for (label in listOf("Electricity bill", "")) {
+                val image = Bitmap.createBitmap(960, 480, Bitmap.Config.ARGB_8888)
+                image.eraseColor(Color.WHITE)
+                Canvas(image).drawText(label, 40f, 140f, Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 60f })
+                app.contentResolver.openOutputStream(contentUri(app, file), "wt")!!.use {
+                    image.compress(Bitmap.CompressFormat.JPEG, 95, it)
+                }
+                image.recycle()
+                val draft = app.container.readReceipt(contentUri(app, file), IngestSource.PHOTO_PICKER)
+                try {
+                    assertEquals("image/jpeg", draft.mimeType)
+                    org.junit.Assert.assertArrayEquals(file.readBytes(), java.io.File(draft.mediaPath).readBytes())
+                    if (label.isBlank()) {
+                        assertEquals(null, draft.parsed.expiryEpochMs)
+                        assertEquals(false, draft.parsed.verifiedDeadline)
+                        org.junit.Assert.assertTrue(draft.parsed.warnings.isNotEmpty())
+                    } else {
+                        org.junit.Assert.assertTrue(draft.ocrText, draft.ocrText.contains(label))
+                    }
+                } finally {
+                    app.container.mediaStore.deleteFile(draft.mediaPath)
+                    app.container.mediaStore.deleteFile(draft.thumbnailPath)
+                }
+            }
+        } finally { file.delete() }
+    }
+
     @Test fun watchedPdfReadsSecondPageAndKeepsOriginal() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<com.arsh.keepby.KeepByApp>()
-        val file = java.io.File.createTempFile("sample-bill", ".pdf", app.cacheDir)
+        val dir = java.io.File(app.cacheDir, "exports").apply { mkdirs() }
+        val file = java.io.File.createTempFile("sample-bill", ".bin", dir)
         val future = LocalDate.now().year + 1
         try {
             val pdf = PdfDocument()
@@ -41,7 +77,7 @@ class DeadlineOcrTest {
                 }
                 file.outputStream().use { pdf.writeTo(it) }
             } finally { pdf.close() }
-            val draft = app.container.readReceipt(android.net.Uri.fromFile(file), IngestSource.WATCHED_FOLDER)
+            val draft = app.container.readReceipt(contentUri(app, file), IngestSource.WATCHED_FOLDER)
             try {
                 assertEquals(CaptureCategory.BILL, draft.parsed.category)
                 org.junit.Assert.assertTrue(draft.ocrText, draft.parsed.canAutomate(System.currentTimeMillis()))

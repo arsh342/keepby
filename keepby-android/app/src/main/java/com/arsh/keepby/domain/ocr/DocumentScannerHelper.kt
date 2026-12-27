@@ -12,7 +12,7 @@ import kotlin.coroutines.resumeWithException
 
 /**
  * Wraps ML Kit Document Scanner (16.0.0) with proactive low-RAM check (>= 1.7 GB required).
- * Callers must fall back cleanly to Android Photo Picker / OpenDocument when unsupported.
+ * Callers must fall back cleanly to the system camera when unsupported.
  */
 class DocumentScannerHelper(private val context: Context) {
     fun hasEnoughRamForScanner(): Boolean {

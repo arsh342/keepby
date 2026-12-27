@@ -1,6 +1,7 @@
 <resources>
+    <color name="launch_wordmark">#F5F5F5</color>
     <style name="Theme.KeepBy.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#F1F1F3</item>
+        <item name="windowSplashScreenBackground">#000000</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/keepby_splash</item>
         <item name="postSplashScreenTheme">@style/Theme.KeepBy</item>
     </style>

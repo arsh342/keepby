@@ -10,10 +10,15 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import com.arsh.keepby.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,33 +86,6 @@ object KeepByColors {
     val NavBarLight = Color(0xFFFFFFFF)
     val NavBarDark = Color(0xFF252527)
 
-    // Semantic light tints
-    val UrgentBgLight = Color(0xFFFCE8E6)
-    val UrgentTextLight = Color(0xFFB3261E)
-    val SoonBgLight = Color(0xFFFEF3C7)
-    val SoonTextLight = Color(0xFFB45309)
-    val SafeBgLight = Color(0xFFE6F4EF)
-    val SafeTextLight = Color(0xFF1B6B4F)
-    val WarrantyBgLight = Color(0xFFE8ECF9)
-    val WarrantyTextLight = Color(0xFF34479C)
-    val EventBgLight = Color(0xFFE0F2F4)
-    val EventTextLight = Color(0xFF0E6470)
-    val TempCodeBgLight = Color(0xFFEDF0F2)
-    val TempCodeTextLight = Color(0xFF4B5563)
-
-    // Semantic dark tints
-    val UrgentBgDark = Color(0xFF3D1714)
-    val UrgentTextDark = Color(0xFFFFB4AB)
-    val SoonBgDark = Color(0xFF3B2A0C)
-    val SoonTextDark = Color(0xFFFBD38D)
-    val SafeBgDark = Color(0xFF123026)
-    val SafeTextDark = Color(0xFF7BE0BF)
-    val WarrantyBgDark = Color(0xFF1D264A)
-    val WarrantyTextDark = Color(0xFFB6C4FF)
-    val EventBgDark = Color(0xFF123035)
-    val EventTextDark = Color(0xFF8CE0EB)
-    val TempCodeBgDark = Color(0xFF262B2E)
-    val TempCodeTextDark = Color(0xFFC7CFD4)
 }
 
 @Immutable
@@ -115,31 +93,26 @@ data class SemanticPair(val container: Color, val content: Color)
 
 @Immutable
 data class KeepBySemanticColors(
-    val urgent: SemanticPair,
-    val soon: SemanticPair,
-    val safe: SemanticPair,
-    val warranty: SemanticPair,
-    val event: SemanticPair,
-    val tempCode: SemanticPair,
+    val neutral: SemanticPair,
+    val accent: SemanticPair,
+    val danger: SemanticPair,
 )
 
-private val LightSemanticColors = KeepBySemanticColors(
-    urgent = SemanticPair(KeepByColors.UrgentBgLight, KeepByColors.UrgentTextLight),
-    soon = SemanticPair(KeepByColors.SoonBgLight, KeepByColors.SoonTextLight),
-    safe = SemanticPair(KeepByColors.SafeBgLight, KeepByColors.SafeTextLight),
-    warranty = SemanticPair(KeepByColors.WarrantyBgLight, KeepByColors.WarrantyTextLight),
-    event = SemanticPair(KeepByColors.EventBgLight, KeepByColors.EventTextLight),
-    tempCode = SemanticPair(KeepByColors.TempCodeBgLight, KeepByColors.TempCodeTextLight),
-)
+private val LightSemanticColors = with(KeepByColors) {
+    KeepBySemanticColors(
+        neutral = SemanticPair(SurfaceContainerHighLight, OnSurfaceVariantLight),
+        accent = SemanticPair(PrimaryContainerLight, OnPrimaryContainerLight),
+        danger = SemanticPair(ErrorContainerLight, ErrorLight),
+    )
+}
 
-private val DarkSemanticColors = KeepBySemanticColors(
-    urgent = SemanticPair(KeepByColors.UrgentBgDark, KeepByColors.UrgentTextDark),
-    soon = SemanticPair(KeepByColors.SoonBgDark, KeepByColors.SoonTextDark),
-    safe = SemanticPair(KeepByColors.SafeBgDark, KeepByColors.SafeTextDark),
-    warranty = SemanticPair(KeepByColors.WarrantyBgDark, KeepByColors.WarrantyTextDark),
-    event = SemanticPair(KeepByColors.EventBgDark, KeepByColors.EventTextDark),
-    tempCode = SemanticPair(KeepByColors.TempCodeBgDark, KeepByColors.TempCodeTextDark),
-)
+private val DarkSemanticColors = with(KeepByColors) {
+    KeepBySemanticColors(
+        neutral = SemanticPair(SurfaceContainerHighestDark, Color(0xFFC5C5CB)),
+        accent = SemanticPair(PrimaryContainerDark, OnPrimaryContainerDark),
+        danger = SemanticPair(Color(0xFF3D1714), ErrorDark),
+    )
+}
 
 val LocalKeepBySemanticColors = staticCompositionLocalOf { LightSemanticColors }
 
@@ -193,11 +166,21 @@ private val DarkScheme = darkColorScheme(
     onErrorContainer = KeepByColors.OnSurfaceDark,
 )
 
-// One UI scale (Pods/GameVault Type.kt): system sans, SemiBold headings,
-// bodyLarge 17/23, tabular numerals for counters/amounts.
+// Reserve semibold for headline emphasis. Supporting roles use regular or medium.
+private val Inter = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+)
+
+private val defaults = Typography()
 val KeepByTypography = Typography(
+    displayLarge = defaults.displayLarge.copy(fontFamily = Inter),
+    displayMedium = defaults.displayMedium.copy(fontFamily = Inter),
+    bodySmall = defaults.bodySmall.copy(fontFamily = Inter),
     displaySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 38.sp,
         lineHeight = 46.sp,
@@ -205,79 +188,99 @@ val KeepByTypography = Typography(
         fontFeatureSettings = "tnum",
     ),
     headlineLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 40.sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 31.sp,
         lineHeight = 39.sp,
         letterSpacing = (-0.8).sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         lineHeight = 32.sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = Inter,
+        fontWeight = FontWeight.Medium,
         fontSize = 22.sp,
         lineHeight = 28.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = Inter,
+        fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.15.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.Normal,
         fontSize = 17.sp,
         lineHeight = 23.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontFeatureSettings = "tnum",
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = Inter,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = Inter,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.5.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
+        fontFamily = Inter,
+        fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
         lineHeight = 13.sp,
         letterSpacing = 0.5.sp,
         fontFeatureSettings = "tnum",
     ),
 )
+
+// Scale only the larger type roles between 320 and 400 dp. Android still applies
+// the user's font preferences to every sp value, including nonlinear scaling.
+internal fun typographyForWidth(width: Dp): Typography = with(KeepByTypography) {
+    if (width >= 400.dp || width <= 0.dp) return KeepByTypography
+    val reduction = ((400.dp - width) / 40.dp).coerceAtMost(2f)
+    fun TextStyle.adjust(units: Float = 1f): TextStyle = copy(
+        fontSize = (fontSize.value - units * reduction).sp,
+        lineHeight = (lineHeight.value - units * reduction).sp,
+    )
+    copy(
+        displaySmall = displaySmall.adjust(2f),
+        headlineLarge = headlineLarge.adjust(2f),
+        headlineMedium = headlineMedium.adjust(2f),
+        headlineSmall = headlineSmall.adjust(),
+        titleLarge = titleLarge.adjust(),
+        titleMedium = titleMedium.adjust(),
+        bodyLarge = bodyLarge.adjust(),
+    )
+}
 
 // One UI shapes: M3 scale 4/8/12/20/24 becomes blocks at the signature 28dp.
 val KeepByShapes = Shapes(
@@ -293,12 +296,13 @@ fun KeepByTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
+    val width = LocalWindowInfo.current.containerDpSize.width
     val colorScheme = if (darkTheme) DarkScheme else LightScheme
     val semantics = if (darkTheme) DarkSemanticColors else LightSemanticColors
     CompositionLocalProvider(LocalKeepBySemanticColors provides semantics) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = KeepByTypography,
+            typography = remember(width) { typographyForWidth(width) },
             shapes = KeepByShapes,
             content = content,
         )

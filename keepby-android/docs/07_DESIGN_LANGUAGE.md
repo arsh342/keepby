@@ -42,24 +42,26 @@ Fixed One UI schemes mapped onto Material 3 roles (`ui/theme/Theme.kt`,
 | `secondary` / `secondaryContainer` | `#4C6F96` / `#DCEBFF` | `#8DBBFF` / `#073B77` |
 | `error` / `errorContainer` | `#BA1A1A` / `#FFDAD6` | `#FFB4AB` / `#93000A` |
 
-### Semantic urgency & category accents (KeepBy content layer)
+### Color hierarchy
 
-| Semantic State | Hex (Light Tint Bg / Text) | Rule |
-|---|---|---|
-| **Urgent (`<= 48h` / Overdue)** | `#FCE8E6` / `#B3261E` | Return cutoff closing inside 48h or already expired |
-| **Soon (`3–7 days`)** | `#FEF3C7` / `#B45309` | Upcoming return window or warranty expiring within 14d |
-| **Safe (`> 7 days` / Protected)** | `#E6F4EF` / `#1B6B4F` | Healthy remaining window |
-| **Warranty Category Tag** | `#E8ECF9` / `#34479C` | Protected hardware proof pill |
-| **Event Category Tag** | `#E0F2F4` / `#0E6470` | Ticket / Calendar handoff pill |
-| **Temp Code Category Tag** | `#EDF0F2` / `#4B5563` | Coupon / OTP / tracking pill |
+Use neutral surfaces, gray category icons and explicit text for ordinary metadata.
+Keep the week card blue. Reserve smaller blue accents for selected filters,
+actions, urgent countdowns and calendar markers. Use red for errors and destructive
+actions. Distinguish categories by their names and icons. Keep deadline markers
+outside the date circle so their presence never changes the numeral position.
 
-*(Rule: Never rely on color alone for urgency. Every status pill pairs color
-with explicit text such as "2d left", "Expired", or "Protected".)*
+References include [Samsung One UI](https://design.samsung.com/global/contents/one-ui-7/),
+[Material 3 color roles](https://developer.android.com/develop/ui/compose/designsystems/material3)
+and [Nielsen Norman Group on visual hierarchy](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/).
 
 ## 3. Typography Scale
 
-Font family: system sans (Roboto / One UI Sans where the device provides
-`sec`). **Tabular numerals** (`fontFeatureSettings = "tnum"`) mandatory for
+KeepBy uses [Inter 4.1](https://github.com/rsms/inter/releases/tag/v4.1)
+in Regular, Medium, SemiBold and Bold. The app bundles the original static
+TTFs in `res/font` and the license in `assets/licenses/Inter-OFL.txt`.
+Android supplies missing glyphs and applies the user's font scaling.
+Widgets request Inter Regular and SemiBold from Android 8 onward. Earlier
+launchers use system fonts. **Tabular numerals** (`fontFeatureSettings = "tnum"`) mandatory for
 countdown timers, dates, monetary values, and MB reclaimed counters.
 
 | Style | Size / Line Height | Weight | Usage |
@@ -68,16 +70,45 @@ countdown timers, dates, monetary values, and MB reclaimed counters.
 | `headlineLarge` | `32sp / 40sp` | SemiBold | Reserved for large page titles |
 | `headlineMedium` | `31sp / 39sp` | SemiBold | Screen headers (KeepBy, Vault, Cleanup) |
 | `headlineSmall` | `24sp / 32sp` | SemiBold | Sub-headers, detail titles |
-| `titleLarge` | `22sp / 28sp` | SemiBold | Top-app-bar titles |
-| `titleMedium` | `16sp / 24sp` | SemiBold (+0.15sp) | Capture card title, emphasis rows |
+| `titleLarge` | `22sp / 28sp` | Medium | Top-app-bar titles |
+| `titleMedium` | `16sp / 24sp` | Medium (+0.15sp) | Capture card title, emphasis rows |
 | `titleSmall` | `14sp / 20sp` | Medium | Section titles above grouped blocks (onSurfaceVariant) |
 | `bodyLarge` | `17sp / 23sp` | Normal | List row names, sheet copy, field inputs |
 | `bodyMedium` | `14sp / 20sp` | Normal | Vendor, amount, order ID metadata |
-| `labelLarge` | `14sp / 20sp` | SemiBold (+0.1sp) | Buttons, primary action chips |
+| `labelLarge` | `14sp / 20sp` | Medium (+0.1sp) | Buttons, primary action chips |
 | `labelMedium` | `12sp / 16sp` | Medium (+0.5sp) | Navbar labels (tracking overridden to 0 there) |
-| `labelSmall` | `11sp / 13sp` | Medium (+0.5sp) | Countdown pills, category tags, ad disclosure |
+| `labelSmall` | `11sp / 13sp` | Normal (+0.5sp) | Countdown pills, category tags, ad disclosure |
+
+### Launcher transition
+
+Android shows the Inter SemiBold KeepBy wordmark on the system splash canvas.
+On a fresh launcher start, move that wordmark into the measured Home title
+over 460 ms. Fade the black launch background using the same eased progress
+as the wordmark motion and scale. Keep the title hidden until the handoff. Skip the transition on
+restoration, locked sessions, external shares and notification routes.
+The launcher icon stays independent of the splash artwork.
+
+### Window size and text fitting
+
+The table gives the sizes for windows at least 400 dp wide. Between 400 and
+320 dp, the theme gradually reduces display and large and medium headline
+sizes and line heights by up to 4 sp. Small headlines, large and medium
+titles, and large body text decrease by up to 2 sp. Sizes stay at their
+320 dp values on narrower windows. Labels retain their base sizes.
+
+Use the app window width in dp and keep Android font scaling enabled. Measure
+localized labels with their actual text style before grouping segments and
+Vault categories. When space is tight, use the shorter localized Vault hint
+and preserve accessible names for icon-only tabs.
 
 ## 4. Spacing, Shape & Elevation
+
+Review uses a 12 dp fade under its fixed heading and a transparent-to-background
+gradient behind the bottom actions. Reserve the measured action height at the end
+of the scrolling list. Discard and Delete share the destructive button colors.
+Stack paired fields when there is less than 156 dp per field at the current
+font scale.
+
 
 - **Base Grid:** `4dp` multiples strictly (`4, 8, 12, 16, 20, 24, 32`).
 - **Screen Horizontal Padding:** `12dp` on each outer edge of the content pane, matching the floating phone tabs. Use `KeepByThemeTokens.pageMargin`.
@@ -171,7 +202,7 @@ space, so no tinted strip sits behind it. Lists reserve 152dp bottom padding
 
 ### Monthly calendar
 
-- The Home calendar button opens a full-screen month view with locale-specific weekday order, colored deadline markers, month navigation and a Today shortcut.
+- The Home calendar button opens a full-screen month view with locale-specific weekday order, blue deadline markers, month navigation and a Today shortcut.
 - Select a day to open its records. Add on the selected day prefills Quick add for today or future dates. On wide windows the month and list scroll independently. The calendar and review editor are ad-free.
 - A repeating marker represents an occurrence of one saved series. The details screen edits the entire series. Calendar dates are projections, not a history of paid bills.
 
@@ -196,7 +227,7 @@ space, so no tinted strip sits behind it. Lists reserve 152dp bottom padding
 - Height: dynamic, min `84dp`.
 - Shape: `large` (28dp), flat `surface` on grey page, no border (1.5dp
   primary border only for the wide-pane selected item).
-- Left: `56dp x 56dp` rounded (`8dp`) thumbnail (fallback tinted category icon tile).
+- Left: `56dp x 56dp` rounded (`8dp`) thumbnail (neutral category icon tile).
 - Center: 1-line truncated `titleMedium`, 1-line `bodyMedium`
   (`Vendor · Amount` with `tnum`), compact category tag (`labelSmall`).
 - Right: Single semantic countdown pill (`"2d left"`, `"Expired"`, `"11 mo"`). Max 1 pill per card.
@@ -206,15 +237,18 @@ space, so no tinted strip sits behind it. Lists reserve 152dp bottom padding
 - Aspect/height: fills upper deck container up to `maxWidth 640dp` centered on tablets/foldables.
 - Shape: `extraLarge` (28dp); image top corners clipped at 28dp.
 - Large legible image preview on top + bottom metadata block (`Vendor`, `Amount`, `Expiry reason`).
-- Gesture thresholds: `> 30%` card width horizontal commits **Left = Delete (UrgentRed tint + trash glyph)** or **Right = Snooze +7d (SafeEmerald tint + snooze glyph)**; `> 20%` upward commits **Warranty Protect (WarrantyIndigo tint + shield glyph)**.
-- Accessible fallback buttons below card (`Delete`, `Keep Warranty`, `Snooze`) with `16dp` clearance from bottom edge and ZERO banners on this screen.
+- Gesture thresholds: `> 30%` card width horizontal commits **Left = Delete (UrgentRed tint + trash glyph)** or **Right = Snooze +7d (neutral tint + snooze glyph)**; `> 20%` upward commits **Warranty Protect (blue tint + shield glyph)**.
+- Accessible fallback buttons below card (`Delete`, `Keep Warranty`, `Snooze`) with `16dp` clearance from bottom edge and no banners in the active swipe deck.
 
 ### 7.3 `ActionChipRow` (Detail Screen)
 - Max 3 primary horizontal pills: category-aware (`Add to Calendar` / `Copy Code` / `Export Claim PDF` with tiny video-icon indicator when rewarded).
 
 ### 7.4 AdaptiveBannerSlot
 
-- Show one inline adaptive banner after record five when at least six records exist. Home and Vault share the same keyed list item.
+- Home shows one inline adaptive banner after record three when at least four records exist. Keep the week card clear.
+- In a populated Vault, show one slot between categories and the saved count. No second placement within the list.
+- Completed Cleanup statistics can host one slot only when the interstitial was skipped and no streak recovery offer is present. Never place a banner near a swipe card or on an initial empty queue.
+- Show one banner below the Insights summary when the displayed week or month has deadlines. In two panes, use the summary pane only. Keep the same slot across populated period changes.
 - Hide banners in empty, filtered, and search states. Keep the primary import action separate. Hide the duplicate floating camera button on empty screens.
 - Use the measured width. Skip placements below 300dp and allow 120dp height with 16dp vertical padding. Skip the slot while consent or SDK initialization is pending.
 - Compact windows use a single pane. Use two panes when at least 760dp wide and 480dp high with populated lists.
@@ -243,8 +277,8 @@ capture-review editor cards.
 
 - **Navbar highlight slide:** tween 250ms `FastOutSlowInEasing` (slide, no bounce).
 - **Card swipe spring:** damped snappy spring (`dampingRatio = 0.8f`, `stiffness = Spring.StiffnessMediumLow`).
-- **Predictive Back:** enabled via Navigation Compose `2.10.2` transitions.
-- Screens fade in over 180ms with a short upward movement over 260ms. The tab background slides while the selected glyph springs into place.
+- **Back gestures** keep the current screen full-size until the gesture commits. Then switch immediately. Disable page slides and predictive page transforms.
+- Incoming content fades from 92% to full opacity over 120 ms on an opaque background. The tab background slides while the selected glyph springs into place.
 - Buttons and capture cards use a 4% press scale. Theme, durations and category filters use a 56dp track, a sliding 48dp selection and a 250ms transition. Groups can wrap to keep text readable. Settings uses a themed time input for daily digests.
 - Trigger platform haptics on explicit actions. Use SegmentTick for tab and choice changes, ToggleOn or ToggleOff for the digest switch and ContextClick for action buttons. Provide visual feedback independently of vibration.
 - Use Compose animation primitives with system duration scaling.

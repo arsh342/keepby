@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import com.arsh.keepby.core.model.CaptureCategory
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,7 +48,13 @@ internal class Review(records: List<CaptureSummary>, start: LocalDate, end: Loca
 }
 
 @Composable
-internal fun InsightsScreen(agenda: Agenda?, repository: CaptureRepository, onBack: () -> Unit, onOpen: (String) -> Unit) {
+internal fun InsightsScreen(
+    agenda: Agenda?,
+    repository: CaptureRepository,
+    onBack: () -> Unit,
+    onOpen: (String) -> Unit,
+    banner: (@Composable () -> Unit)? = null,
+) {
     if (agenda == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
@@ -113,7 +120,7 @@ internal fun InsightsScreen(agenda: Agenda?, repository: CaptureRepository, onBa
                         val share by animateFloatAsState(if (value > 0) bills.toFloat() / value else 0f, label = "Bill share")
                         if (value > 0) LinearProgressIndicator(
                             progress = { share }, modifier = Modifier.fillMaxWidth().padding(8.dp),
-                            color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.tertiary,
+                            color = MaterialTheme.colorScheme.primary, trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .15f),
                         )
                         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
                             Text(stringResource(R.string.bills) + "\n${Formatters.formatMinorCurrency(bills, code, locale)}",
@@ -141,13 +148,22 @@ internal fun InsightsScreen(agenda: Agenda?, repository: CaptureRepository, onBa
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+    fun LazyListScope.summaryItems() {
+        item(key = "summary") { summary() }
+        if (report.count > 0 && banner != null) {
+            item(key = "insights-banner", contentType = "banner") { banner() }
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 760.dp
         Row {
-            if (wide) LazyColumn(Modifier.weight(1f), contentPadding = padding) { item { summary() } }
+            if (wide) LazyColumn(
+                Modifier.weight(1f), contentPadding = padding,
+                verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap),
+            ) { summaryItems() }
             LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = padding,
                 verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
-                if (!wide) item { summary() }
+                if (!wide) summaryItems()
                 if (report.days.isEmpty()) item {
                     EmptyStateView(if (monthly) stringResource(R.string.no_month) else stringResource(R.string.no_week))
                 }

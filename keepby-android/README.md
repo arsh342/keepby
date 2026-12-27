@@ -18,6 +18,12 @@ The encrypted file covers saved captures, manual deadlines, notes, OCR text, ori
 
 The v1 format uses a random 16-byte salt, PBKDF2-HMAC-SHA256 with 600,000 iterations and Tink streaming AES-GCM-HKDF encryption. Restore validates the entire stream before inserting records. File paths are generated locally. Limits are 10,000 entries, 64 MiB per attachment, 4 GiB total media, 1 MiB metadata per entry and 16 MiB total metadata.
 
+## Version 1.0.3 (4)
+
+- Scan can open the phone camera if the document scanner is unavailable. KeepBy includes the on-device text recognition model for image and PDF imports.
+- Return reminders now calculate the days left when the notification is sent.
+- Home and Vault adapt to smaller screens and larger fonts. Calendar dates are centered, and the launch animation transitions directly into Home.
+
 ## Version 1.0.2 (3)
 
 - Review flags possible duplicates from matching file contents, normalized OCR text or merchant and order number. You can discard the new draft or save both. The existing Vault item stays intact.

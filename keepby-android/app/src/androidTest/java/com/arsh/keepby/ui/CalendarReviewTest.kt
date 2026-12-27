@@ -1,5 +1,8 @@
 package com.arsh.keepby.ui
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Surface
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -22,6 +25,47 @@ import java.util.Locale
 
 class CalendarReviewTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test fun compactWeekStaysOnOneLineAcrossNewYear() {
+        val agenda = agendaFor(emptyList(), LocalDate.of(2026, 12, 27).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())
+        compose.setContent {
+            KeepByTheme {
+                androidx.compose.foundation.layout.Box(Modifier.width(340.dp)) {
+                    com.arsh.keepby.ui.home.HomeScreen(agenda, 0, false, {}, {}, {}, {}, {}, {}, {}, null)
+                }
+            }
+        }
+        val tops = agenda.days.map {
+            val date = it.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM"))
+            compose.onNode(hasContentDescription(date, substring = true)).assertIsDisplayed().getUnclippedBoundsInRoot().top
+        }
+        assertEquals(7, tops.size)
+        assertEquals(1, tops.distinct().size)
+    }
+
+    @Test fun insightsOnlyShowsOnePlacementInPopulatedPeriods() {
+        val day = LocalDate.of(2027, 2, 10)
+        val zone = ZoneId.systemDefault()
+        val now = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val bill = CaptureSummary("bill", "Electricity", null, CaptureCategory.BILL, CaptureStatus.ACTIVE,
+            null, 10000, "INR", DeadlinePolicy.manualDeadline(day, null, zone), 0, now)
+        val agenda = agendaFor(listOf(bill), now)
+        val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<com.arsh.keepby.KeepByApp>()
+        compose.setContent {
+            KeepByTheme {
+                com.arsh.keepby.ui.home.InsightsScreen(agenda, app.container.repository, {}, {},
+                    banner = { androidx.compose.material3.Text("Insights banner") })
+            }
+        }
+        fun checkPeriod() {
+            compose.onNodeWithText("Insights banner").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithContentDescription("Next period").performScrollTo().performClick()
+            compose.onNodeWithText("Insights banner").assertDoesNotExist()
+        }
+        checkPeriod()
+        compose.onNodeWithText("Monthly recap").performScrollTo().performClick()
+        checkPeriod()
+    }
 
     @Test fun monthlyRecapExpandsWeeklyPlanAndOpensSavedSeries() {
         val anchor = LocalDate.of(2027, 2, 1)
@@ -64,7 +108,17 @@ class CalendarReviewTest {
                 Surface { CalendarScreen(agenda, {}, { opened = it }, { chosen = it }) }
             }
         }
+        fun checkCenteredDate(day: String) {
+            val cell = compose.onNode(isSelected() and hasContentDescription("1 due", substring = true))
+                .getUnclippedBoundsInRoot()
+            val number = compose.onNode(hasText(day) and hasAnyAncestor(isSelected()), useUnmergedTree = true)
+                .getUnclippedBoundsInRoot()
+            assertEquals((cell.left + cell.right).value / 2, (number.left + number.right).value / 2, 0.6f)
+            assertEquals((cell.top + cell.bottom).value / 2, (number.top + number.bottom).value / 2, 0.6f)
+        }
+        checkCenteredDate("31")
         compose.onNodeWithContentDescription("Next month").performClick()
+        checkCenteredDate("28")
         compose.onNodeWithText("Audio plan").performScrollTo().performClick()
         compose.runOnIdle { assertEquals("music", opened) }
         compose.onNodeWithText("Add").performScrollTo().performClick()

@@ -37,11 +37,6 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${ADMOB_APP_ID}" />
 
-        <!-- Trigger install-time download of unbundled ML Kit Latin OCR model via Play Services. -->
-        <meta-data
-            android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="ocr" />
-
         <activity
             android:name=".MainActivity"
             android:exported="true"

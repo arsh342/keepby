@@ -48,8 +48,12 @@ internal class CaptureViewModel(private val container: com.arsh.keepby.core.di.A
     private val _uiState = MutableStateFlow(CaptureReviewUiState())
     val uiState: StateFlow<CaptureReviewUiState> = _uiState.asStateFlow()
 
-    fun ingestBatch(uris: List<Uri>, source: IngestSource, unlockedFullBatch: Boolean = false) {
-        if (uris.isEmpty()) return
+    internal fun ingestCameraPhoto(file: java.io.File) {
+        ingestBatch(listOf(Uri.fromFile(file)), IngestSource.DOC_SCANNER)?.invokeOnCompletion { file.delete() }
+    }
+
+    fun ingestBatch(uris: List<Uri>, source: IngestSource, unlockedFullBatch: Boolean = false): kotlinx.coroutines.Job? {
+        if (uris.isEmpty()) return null
         if (!unlockedFullBatch && uris.size > AdController.FREE_BATCH_LIMIT) {
             _uiState.update {
                 it.copy(
@@ -57,7 +61,7 @@ internal class CaptureViewModel(private val container: com.arsh.keepby.core.di.A
                     pendingSource = source,
                 )
             }
-            return
+            return null
         }
         _uiState.update {
             it.copy(
@@ -71,7 +75,7 @@ internal class CaptureViewModel(private val container: com.arsh.keepby.core.di.A
             )
         }
 
-        viewModelScope.launch(Dispatchers.Default) {
+        return viewModelScope.launch(Dispatchers.Default) {
             duplicateIndex = DuplicateIndex(repository.observeActiveVault().first())
             val newDrafts = mutableListOf<CaptureDraft>()
             var lastError: String? = null
@@ -82,7 +86,12 @@ internal class CaptureViewModel(private val container: com.arsh.keepby.core.di.A
                     newDrafts += container.readReceipt(uri, source)
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
-                    lastError = "Choose an unlocked PDF or readable image up to 64 MB."
+                    lastError = when (error) {
+                        is com.arsh.keepby.data.files.ImportFailure -> error.reason
+                        is SecurityException, is java.io.FileNotFoundException -> "Select the file again to grant access."
+                        is java.io.IOException -> "Couldn’t copy the file. Check available storage and try again."
+                        else -> "Couldn’t prepare the file for review. Try again."
+                    }
                 }
             }
 

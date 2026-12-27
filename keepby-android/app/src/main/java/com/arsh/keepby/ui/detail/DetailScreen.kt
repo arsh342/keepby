@@ -21,7 +21,7 @@ import com.arsh.keepby.ui.components.KeepByButton
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ButtonDefaults
+import com.arsh.keepby.ui.components.DestructiveButton
 import androidx.compose.material3.MaterialTheme
 import com.arsh.keepby.ui.components.KeepBySecondaryButton
 import com.arsh.keepby.ui.components.KeepByField
@@ -113,8 +113,8 @@ fun DetailScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(top = edges.calculateTopPadding(), bottom = edges.calculateBottomPadding())
-                .padding(horizontal = KeepByThemeTokens.pageMargin, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(KeepByThemeTokens.pageMargin),
+            verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap),
         ) {
             PageHeading(
                 title = stringResource(R.string.details),
@@ -278,13 +278,9 @@ fun DetailScreen(
                 Text(stringResource(R.string.save_changes))
             }
 
-            KeepBySecondaryButton(
+            DestructiveButton(
                 onClick = { showDeleteDialog = true },
                 modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                ),
             ) {
                 Icon(KeepByIcons.DeleteSweep, contentDescription = null)
                 Text(stringResource(R.string.delete_item), Modifier.padding(start = 8.dp))

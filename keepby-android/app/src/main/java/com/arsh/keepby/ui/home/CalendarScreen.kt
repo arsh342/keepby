@@ -7,7 +7,7 @@ import com.arsh.keepby.domain.reminder.occurrences
 import com.arsh.keepby.domain.reminder.Agenda
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -173,20 +173,28 @@ private fun MonthGrid(
                                     contentDescription = "$label, ${records.size} due"
                                     this.selected = active
                                 },
-                                color = fill,
+                                color = Color.Transparent,
                                 contentColor = if (active) palette.onPrimary else palette.onSurface,
                                 shape = CircleShape,
                             ) {
-                                Column(Modifier.heightIn(min = KeepByThemeTokens.touchTarget), verticalArrangement = Arrangement.Center,
-                                    horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(day.toString(), style = MaterialTheme.typography.titleMedium)
-                                    Row(Modifier.height(8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                        verticalAlignment = Alignment.CenterVertically) {
-                                        records.take(3).forEach {
-                                            val tint = if (active) palette.onPrimary else categorySemanticPair(it.category).content
-                                            Box(Modifier.size(5.dp).background(tint, CircleShape))
-                                        }
-                                    }
+                                val dotColor = KeepByThemeTokens.link
+                                Box(
+                                    Modifier.fillMaxWidth().heightIn(min = KeepByThemeTokens.touchTarget)
+                                        .drawBehind {
+                                            // Draw the selection around the number, independent of the markers.
+                                            val radius = minOf(size.width / 2, size.height / 2 - 6.dp.toPx())
+                                            drawCircle(fill, radius.coerceAtLeast(0f))
+                                            val dots = records.size.coerceAtMost(3)
+                                            repeat(dots) { index ->
+                                                val x = center.x + (index - (dots - 1) / 2f) * 6.dp.toPx()
+                                                drawCircle(dotColor, 2.dp.toPx(), androidx.compose.ui.geometry.Offset(x, size.height - 3.dp.toPx()))
+                                            }
+                                        }.padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(day.toString(), maxLines = 1, style = MaterialTheme.typography.titleMedium.copy(
+                                        fontFeatureSettings = "tnum", letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified,
+                                    ))
                                 }
                             }
                         }

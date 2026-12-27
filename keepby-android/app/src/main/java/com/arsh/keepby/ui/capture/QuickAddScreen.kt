@@ -52,7 +52,7 @@ internal fun QuickAddScreen(
             Modifier.widthIn(max = 600.dp).fillMaxWidth().verticalScroll(rememberScrollState())
                 .padding(top = edges.calculateTopPadding() + 12.dp, bottom = edges.calculateBottomPadding() + 24.dp)
                 .padding(horizontal = KeepByThemeTokens.pageMargin),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap),
         ) {
             PageHeading(stringResource(R.string.quick_add), leading = { BackButton(onBack, enabled = !busy) })
             ChoiceRow(stringResource(R.string.category), category, CaptureCategory.entries.map { it to stringResource(it.labelRes) },

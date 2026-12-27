@@ -25,6 +25,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.arsh.keepby.core.di.DeepLinkTarget
 import com.arsh.keepby.core.model.IngestSource
 import com.arsh.keepby.domain.reminder.NotificationHelper
+import com.arsh.keepby.ui.home.LaunchWordmark
 import com.arsh.keepby.ui.navigation.KeepByNavHost
 import com.arsh.keepby.ui.theme.KeepByTheme
 
@@ -81,14 +82,9 @@ class MainActivity : FragmentActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        splash.setOnExitAnimationListener { screen ->
-            screen.iconView.animate()
-                .scaleX(1.08f).scaleY(1.08f)
-                .rotation(4f).setDuration(140L).start()
-            screen.view.animate().alpha(0f)
-                .setStartDelay(70L).setDuration(180L)
-                .withEndAction { screen.remove() }.start()
-        }
+        val launcherStart = savedInstanceState == null && intent.action == Intent.ACTION_MAIN &&
+            !intent.hasExtra(NotificationHelper.EXTRA_OPEN_ROUTE)
+        splash.setOnExitAnimationListener { it.remove() }
 
         val appContainer = (application as KeepByApp).container
         prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
@@ -125,7 +121,10 @@ class MainActivity : FragmentActivity() {
             }
             KeepByTheme(darkTheme = darkTheme) {
                 val holder = rememberSaveableStateHolder()
-                val settings = prefs ?: return@KeepByTheme
+                val settings = prefs ?: run {
+                    if (launcherStart) LaunchWordmark(target = null) { 0f }
+                    return@KeepByTheme
+                }
                 if (settings.appLockEnabled && !session.unlocked) {
                     LockedScreen { authenticate(Request.OPEN) }
                 } else {
@@ -138,9 +137,11 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     holder.SaveableStateProvider("session") {
-                        KeepByNavHost(container = appContainer, onAppLock = { enable ->
-                            authenticate(if (enable) Request.ENABLE else Request.DISABLE)
-                        })
+                        KeepByNavHost(
+                            container = appContainer,
+                            animateLaunch = launcherStart && !settings.appLockEnabled,
+                            onAppLock = { enable -> authenticate(if (enable) Request.ENABLE else Request.DISABLE) },
+                        )
                     }
                 }
             }

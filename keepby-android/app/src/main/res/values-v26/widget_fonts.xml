@@ -1,0 +1,8 @@
+<resources>
+    <style name="WidgetText">
+        <item name="android:fontFamily">@font/inter_regular</item>
+    </style>
+    <style name="WidgetStrong">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+    </style>
+</resources>

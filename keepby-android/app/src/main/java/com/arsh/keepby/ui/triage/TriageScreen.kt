@@ -39,7 +39,7 @@ import com.arsh.keepby.ui.theme.KeepByThemeTokens
 
 /**
  * Daily 60s Swipe Triage deck.
- * Policy: ZERO banner ads on this screen to eliminate accidental-tap proximity.
+ * The swipe deck never hosts ads. Only a completed session can display a stats slot.
  */
 @Composable
 fun TriageScreen(
@@ -48,6 +48,7 @@ fun TriageScreen(
     onRestoreStreakClick: () -> Unit,
     modifier: Modifier = Modifier,
     sideTabs: Boolean = false,
+    resultsBanner: (@Composable () -> Unit)? = null,
 ) {
     val s = KeepByThemeTokens.semantics
     val edges = screenEdges()
@@ -74,12 +75,25 @@ fun TriageScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val reclaimed = state.sessionBytesReclaimed.takeIf { it > 0 } ?: state.totalReclaimedBytes
-                EmptyStateView(
-                    title = stringResource(R.string.nothing_cleanup),
-                    body = if (reclaimed > 0) "You’ve freed ${Formatters.formatBytes(reclaimed)}."
-                        else null,
-                )
+                if (state.completedSession && state.reviewedCount > 0) {
+                    EmptyStateView(
+                        title = stringResource(R.string.cleanup_complete),
+                        body = buildList {
+                            add(stringResource(R.string.cleanup_totals, state.reviewedCount, state.deletedCount))
+                            if (state.sessionBytesReclaimed > 0) {
+                                add(stringResource(R.string.freed, Formatters.formatBytes(state.sessionBytesReclaimed)))
+                            }
+                        }.joinToString("\n"),
+                    )
+                    if (!state.streakLapsed) resultsBanner?.invoke()
+                } else {
+                    EmptyStateView(
+                        title = stringResource(R.string.nothing_cleanup),
+                        body = state.totalReclaimedBytes.takeIf { it > 0 }?.let {
+                            stringResource(R.string.freed, Formatters.formatBytes(it))
+                        },
+                    )
+                }
                 if (state.streakLapsed) {
                     KeepBySecondaryButton(
                         onClick = onRestoreStreakClick,
@@ -148,7 +162,7 @@ fun TriageScreen(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = KeepByThemeTokens.touchTarget),
-                    colors = ButtonDefaults.buttonColors(containerColor = s.urgent.container, contentColor = s.urgent.content),
+                    colors = ButtonDefaults.buttonColors(containerColor = s.danger.container, contentColor = s.danger.content),
                 ) {
                     Icon(KeepByIcons.DeleteSweep, contentDescription = null)
                     Text(" " + stringResource(R.string.delete_item), maxLines = 1)
@@ -158,7 +172,7 @@ fun TriageScreen(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = KeepByThemeTokens.touchTarget),
-                    colors = ButtonDefaults.buttonColors(containerColor = s.warranty.container, contentColor = s.warranty.content),
+                    colors = ButtonDefaults.buttonColors(containerColor = s.accent.container, contentColor = s.accent.content),
                 ) {
                     Icon(KeepByIcons.ShieldWarranty, contentDescription = null)
                     Text(" " + stringResource(R.string.protect), maxLines = 1)

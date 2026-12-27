@@ -7,7 +7,8 @@ import androidx.compose.foundation.layout.union
 import com.arsh.keepby.ui.components.SystemBarFades
 import com.arsh.keepby.ui.components.screenEdges
 import android.Manifest
-import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.rememberScrollState
@@ -33,10 +34,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -141,10 +142,11 @@ private data class PendingCustomRule(
 fun KeepByNavHost(
     container: AppContainer,
     onAppLock: (Boolean) -> Unit,
+    animateLaunch: Boolean = false,
 ) {
     val feedback = LocalHapticFeedback.current
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = androidx.activity.compose.LocalActivity.current
     val scope = rememberCoroutineScope()
     val hazeState = remember { HazeState() }
     val navController = rememberNavController()
@@ -205,7 +207,7 @@ fun KeepByNavHost(
         pickingMedia = false
         if (uris.isNotEmpty()) {
             captureVm.ingestBatch(uris, IngestSource.PHOTO_PICKER)
-            navController.navigate(Route.CaptureReview)
+            navController.navigate(Route.CaptureReview) { launchSingleTop = true }
         }
     }
 
@@ -215,7 +217,40 @@ fun KeepByNavHost(
         pickingMedia = false
         if (uris.isNotEmpty()) {
             captureVm.ingestBatch(uris, IngestSource.PDF_IMPORT)
-            navController.navigate(Route.CaptureReview)
+            navController.navigate(Route.CaptureReview) { launchSingleTop = true }
+        }
+    }
+
+    var cameraName by rememberSaveable { mutableStateOf<String?>(null) }
+    val scanDir = File(context.cacheDir, "scan")
+    fun cameraError() {
+        pickingMedia = false
+        scope.launch { snackbarHostState.showSnackbar("Camera unavailable. Try importing a photo.") }
+    }
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        pickingMedia = false
+        val file = cameraName?.let { File(scanDir, it) }
+        cameraName = null
+        if (saved && file != null && file.length() > 0) {
+            captureVm.ingestCameraPhoto(file)
+            navController.navigate(Route.CaptureReview) { launchSingleTop = true }
+        } else {
+            file?.delete()
+            if (saved) cameraError()
+        }
+    }
+
+    fun openCamera() {
+        pickingMedia = true
+        try {
+            scanDir.mkdirs()
+            val file = File.createTempFile("receipt-", ".jpg", scanDir)
+            cameraName = file.name
+            cameraLauncher.launch(FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file))
+        } catch (_: Exception) {
+            cameraName?.let { File(scanDir, it).delete() }
+            cameraName = null
+            cameraError()
         }
     }
 
@@ -223,7 +258,9 @@ fun KeepByNavHost(
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { res ->
         pickingMedia = false
-        if (res.resultCode == Activity.RESULT_OK) {
+        if (res.data?.hasExtra(ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION) == true) {
+            openCamera()
+        } else if (res.resultCode == Activity.RESULT_OK) {
             val scanResult = GmsDocumentScanningResult.fromActivityResultIntent(res.data)
             val uris = buildList {
                 scanResult?.pages?.forEach { add(it.imageUri) }
@@ -231,7 +268,7 @@ fun KeepByNavHost(
             }
             if (uris.isNotEmpty()) {
                 captureVm.ingestBatch(uris, IngestSource.DOC_SCANNER)
-                navController.navigate(Route.CaptureReview)
+                navController.navigate(Route.CaptureReview) { launchSingleTop = true }
             }
         }
     }
@@ -239,17 +276,19 @@ fun KeepByNavHost(
     fun launchScannerOrFallback() {
         pickingMedia = true
         showImportSheet = false
-        if (activity != null && container.documentScannerHelper.hasEnoughRamForScanner()) {
-            scope.launch {
-                runCatching {
-                    val sender = container.documentScannerHelper.getStartScanIntentSender(activity)
-                    scannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
-                }.onFailure {
-                    photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                }
+        scope.launch {
+            try {
+                val scanner = container.documentScannerHelper
+                val sender = if (activity != null && scanner.hasEnoughRamForScanner()) {
+                    kotlinx.coroutines.withTimeoutOrNull(8000L) { scanner.getStartScanIntentSender(activity) }
+                } else null
+                if (sender == null) openCamera()
+                else scannerLauncher.launch(IntentSenderRequest.Builder(sender).build())
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                openCamera()
             }
-        } else {
-            photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }
 
@@ -387,8 +426,10 @@ fun KeepByNavHost(
     val navBackStack by navController.currentBackStackEntryAsState()
     val destination = navBackStack?.destination
     val onHome = destination?.hasRoute<Route.Home>() == true
+    val launch = com.arsh.keepby.ui.home.rememberWordmarkLaunch(animateLaunch, destination == null || onHome)
     val onTriage = destination?.hasRoute<Route.Triage>() == true
     val onVault = destination?.hasRoute<Route.Vault>() == true
+    val onInsights = destination?.hasRoute<Route.Insights>() == true
     val onSettings = destination?.hasRoute<Route.Settings>() == true
     fun openVault(search: Boolean = false, detail: String? = null) {
         selectedDetailId = detail
@@ -418,15 +459,18 @@ fun KeepByNavHost(
         val showTabs = showNavBar && !typing
         val margin = KeepByThemeTokens.pageMargin
 
-        val bannerAllowed = consent.allowed && sdkReady && !showReminderOffer && !showImportSheet
-        val adBanner: @Composable () -> Unit = {
-            // On large screens keep the ad beside the rail. On phones clear both the pill and add button.
-            val clearance = if (isWide) 0.dp else 138.dp
-            val gutter = if (isWide) margin + 128.dp else 0.dp
-            if (maxHeight >= clearance + 216.dp) {
+        val bannerAllowed = consent.allowed && sdkReady && !typing && !pickingMedia &&
+            !showReminderOffer && !showImportSheet && activeRewardDialog == null
+
+        // Insights has no floating controls. Its wide layout constrains the slot to the summary pane.
+        fun bannerFor(placement: String, visible: Boolean, floatingControls: Boolean): (@Composable () -> Unit)? {
+            val clearance = if (floatingControls && !isWide) 138.dp else 0.dp
+            val gutter = if (floatingControls && isWide) margin + 128.dp else 0.dp
+            if (!bannerAllowed || !visible || maxHeight < clearance + 216.dp) return null
+            return {
                 AdaptiveBannerSlot(
                     adUnitId = BuildConfig.AD_UNIT_BANNER,
-                    placement = if (onVault) "Vault · banner" else "Home · banner",
+                    placement = placement,
                     canRequestAds = bannerAllowed,
                     controlClearance = clearance,
                     modifier = Modifier.padding(horizontal = gutter),
@@ -454,12 +498,14 @@ fun KeepByNavHost(
                     NavHost(
                         navController = navController,
                         startDestination = Route.Home,
-                        enterTransition = {
-                            fadeIn(tween(180)) + slideInVertically(tween(260, easing = FastOutSlowInEasing)) { it / 24 }
-                        },
-                        exitTransition = { fadeOut(tween(110)) },
+                        enterTransition = { EnterTransition.None },
+                        exitTransition = { ExitTransition.None },
+                        popEnterTransition = { EnterTransition.None },
+                        popExitTransition = { ExitTransition.None },
+                        predictivePopEnterTransition = { _ -> EnterTransition.None },
+                        predictivePopExitTransition = { _ -> ExitTransition.None },
                     ) {
-                        composable<Route.Home> {
+                        page<Route.Home> {
                             val agenda by homeVm.agenda.collectAsStateWithLifecycle()
                             HomeScreen(
                                 agenda = agenda,
@@ -475,11 +521,12 @@ fun KeepByNavHost(
                                     if (twoPane) openVault(detail = id)
                                     else navController.navigate(Route.Detail(id))
                                 },
-                                banner = adBanner.takeIf { bannerAllowed },
+                                onLaunchTitle = launch.onTitlePositioned,
+                                banner = bannerFor("Home · banner", onHome, floatingControls = true),
                             )
                         }
 
-                        composable<Route.Vault> {
+                        page<Route.Vault> {
                             Row(modifier = Modifier.fillMaxSize()) {
                                 VaultScreen(
                                     state = vaultState,
@@ -495,7 +542,7 @@ fun KeepByNavHost(
                                         selectedDetailId = id
                                         if (!twoPane) navController.navigate(Route.Detail(id))
                                     },
-                                    adBanner = adBanner.takeIf { bannerAllowed },
+                                    adBanner = bannerFor("Vault · banner", onVault, floatingControls = true),
                                     modifier = Modifier.weight(1f),
                                 )
                                 if (twoPane && selectedDetailId != null && vaultState.items.any { it.id == selectedDetailId }) {
@@ -518,14 +565,19 @@ fun KeepByNavHost(
                             }
                         }
 
-                        composable<Route.Triage> {
+                        page<Route.Triage> {
+                            var skippedInterstitial by rememberSaveable { mutableStateOf(false) }
                             TriageScreen(
+                                resultsBanner = bannerFor("Cleanup results · banner", onTriage && skippedInterstitial, floatingControls = true),
                                 sideTabs = isWide,
                                 state = triageState,
                                 onSwipeAction = { entity, dir ->
+                                    skippedInterstitial = false
                                     triageVm.act(entity, dir) {
                                         if (activity != null) {
-                                            container.adController.tryShowInterstitial(activity) {}
+                                            container.adController.tryShowInterstitial(activity) {
+                                                skippedInterstitial = true
+                                            }
                                         }
                                     }
                                 },
@@ -539,16 +591,17 @@ fun KeepByNavHost(
                             )
                         }
 
-                        composable<Route.Insights> {
+                        page<Route.Insights> {
                             val agenda by homeVm.agenda.collectAsStateWithLifecycle()
                             com.arsh.keepby.ui.home.InsightsScreen(
                                 agenda, container.repository,
+                                banner = bannerFor("Insights · banner", onInsights, floatingControls = false),
                                 onBack = { navController.popBackStack() },
                                 onOpen = { navController.navigate(Route.Detail(it)) },
                             )
                         }
 
-                        composable<Route.Calendar> {
+                        page<Route.Calendar> {
                             val agenda by homeVm.agenda.collectAsStateWithLifecycle()
                             com.arsh.keepby.ui.home.CalendarScreen(
                                 agenda = agenda,
@@ -558,7 +611,7 @@ fun KeepByNavHost(
                             )
                         }
 
-                        composable<Route.QuickAdd> { entry ->
+                        page<Route.QuickAdd> { entry ->
                             val vm: QuickAddViewModel = viewModel(factory = simpleFactory {
                                 QuickAddViewModel(container.repository, container.clock)
                             })
@@ -576,7 +629,7 @@ fun KeepByNavHost(
                             QuickAddScreen(result, vm::save, args.day, category) { navController.popBackStack() }
                         }
 
-                        composable<Route.CaptureReview> {
+                        page<Route.CaptureReview> {
                             CaptureReviewScreen(
                                 state = captureState,
                                 onUpdateDraft = captureVm::updateDraft,
@@ -597,7 +650,7 @@ fun KeepByNavHost(
                             )
                         }
 
-                        composable<Route.Detail> { entry ->
+                        page<Route.Detail> { entry ->
                             val route = entry.toRoute<Route.Detail>()
                             CaptureDetailPane(
                                 captureId = route.captureId,
@@ -614,7 +667,7 @@ fun KeepByNavHost(
                             )
                         }
 
-                        composable<Route.Settings> {
+                        page<Route.Settings> {
                             SettingsScreen(
                                 automationControls = { com.arsh.keepby.ui.settings.AutomationControls(container.automation) },
                                 onAppLock = onAppLock,
@@ -708,12 +761,13 @@ fun KeepByNavHost(
         }
     }
 
+    launch.Overlay()
+
     if (showImportSheet) {
         ModalBottomSheet(
             onDismissRequest = { showImportSheet = false },
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
-            val tones = KeepByThemeTokens.semantics
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(start = 12.dp, end = 12.dp, bottom = 24.dp),
@@ -724,20 +778,20 @@ fun KeepByNavHost(
                     modifier = Modifier.padding(start = 12.dp, bottom = 12.dp),
                 )
                 if (isTopTab) {
-                    ImportOption(stringResource(R.string.quick_add), stringResource(R.string.enter_manually), KeepByIcons.Add, tones.event) {
+                    ImportOption(stringResource(R.string.quick_add), stringResource(R.string.enter_manually), KeepByIcons.Add) {
                         showImportSheet = false
                         navController.navigate(Route.QuickAdd())
                     }
                 }
-                ImportOption(stringResource(R.string.scan_receipt), stringResource(R.string.use_camera), KeepByIcons.DocumentScan, tones.safe) {
+                ImportOption(stringResource(R.string.scan_receipt), stringResource(R.string.use_camera), KeepByIcons.DocumentScan) {
                     launchScannerOrFallback()
                 }
-                ImportOption(stringResource(R.string.photos), stringResource(R.string.pick_images), KeepByIcons.PhotoLibrary, tones.warranty) {
+                ImportOption(stringResource(R.string.photos), stringResource(R.string.pick_images), KeepByIcons.PhotoLibrary) {
                     showImportSheet = false
                     pickingMedia = true
                     photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                ImportOption(stringResource(R.string.import_pdf), stringResource(R.string.read_pages), KeepByIcons.PdfFile, tones.urgent) {
+                ImportOption(stringResource(R.string.import_pdf), stringResource(R.string.read_pages), KeepByIcons.PdfFile) {
                     showImportSheet = false
                     pickingMedia = true
                     pdfPickerLauncher.launch(arrayOf("application/pdf"))
@@ -878,5 +932,18 @@ internal fun AddButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
         modifier = modifier,
     ) {
         Icon(KeepByIcons.Add, stringResource(R.string.cd_scan_import))
+    }
+}
+
+// Animate only the incoming content. Never transform the outgoing page during a gesture.
+private inline fun <reified T : Any> androidx.navigation.NavGraphBuilder.page(
+    crossinline content: @Composable (androidx.navigation.NavBackStackEntry) -> Unit,
+) {
+    composable<T> { entry ->
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            val opacity = remember(entry) { Animatable(.92f) }
+            LaunchedEffect(entry) { opacity.animateTo(1f, tween(120)) }
+            Box(Modifier.fillMaxSize().graphicsLayer { alpha = opacity.value }) { content(entry) }
+        }
     }
 }

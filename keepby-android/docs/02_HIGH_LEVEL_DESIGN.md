@@ -12,14 +12,15 @@ Why single-module for v1: Faster Gradle configuration/builds and minimal boilerp
 ```mermaid
 flowchart TB
     User["Everyday Android User"]
-    KeepBy["KeepBy App (com.arsh.keepby)\nOn-device Kotlin + Compose"]
-    PlayServices["Google Play Services\n(ML Kit OCR + Doc Scanner)"]
+    KeepBy["KeepBy App (com.arsh.keepby)\nKotlin + Compose + bundled OCR"]
+    PlayServices["Google Play Services\n(ML Kit Document Scanner)"]
     CalendarApp["Default Calendar App\n(e.g., Samsung Calendar)"]
     AdMob["Google AdMob + UMP\n(Consent & Ad Serving)"]
     StaticHost["Static Edge Host\n(Cloudflare / Vercel)"]
 
     User -->|"Shares/scans receipts & screenshots; triages queue"| KeepBy
-    KeepBy -->|"On-device OCR & scan UI"| PlayServices
+    KeepBy -->|"Document scan UI"| PlayServices
+    KeepBy -->|"Scanner unavailable"| Camera["System camera via TakePicture"]
     KeepBy -->|"ACTION_INSERT event handoff"| CalendarApp
     KeepBy -->|"Consent check & ad requests (HTTPS)"| AdMob
     KeepBy -->|"Optional ETag fetch: retailers.json"| StaticHost
@@ -82,7 +83,7 @@ flowchart LR
 | Attribute | Target | Mechanism |
 |---|---|---|
 | Cold start to Inbox | `< 1.5 s` mid-range Android | Background `MobileAds.initialize`, Room lazy init, no blocking startup network calls |
-| OCR + parse per screenshot | `< 2.0 s` | Unbundled Play Services ML Kit model downloaded at install time; pure Kotlin regex parser (`< 2 ms`) |
+| OCR + parse per screenshot | `< 2.0 s` | Bundled ML Kit Latin model; pure Kotlin regex parser (`< 2 ms`) |
 | Crash-free sessions | `>= 99.5%` | Null-safe parsing, stream closing with `.use`, explicit fallback when RAM `< 1.7 GB` (Doc Scanner) |
 | Release APK size / DEX | Minimal; R8 enabled | `isMinifyEnabled = true`, `isShrinkResources = true` (meets Feb 2027 DEX optimization rules) |
 | 16 KB page alignment | Compliant | Pure Kotlin app + check `libdatastore_shared_counter.so` & AAR `.so` files in APK Analyzer |

@@ -9,6 +9,15 @@ import java.time.Instant
 import java.time.ZoneOffset
 
 class ReminderGrowthTest {
+    @Test fun returnTitleUsesLocalDaysEvenInsideTheThreeDayWindow() {
+        val zone = java.time.ZoneId.of("Asia/Kolkata")
+        val expiry = Instant.parse("2026-12-28T18:29:59Z").toEpochMilli()
+        fun title(day: Int) = returnAlertTitle(expiry, Instant.parse("2026-12-${day}T04:06:00Z").toEpochMilli(), zone)
+        assertEquals("Return closes in 2 days", title(26))
+        assertEquals("Return closes tomorrow", title(27))
+        assertEquals("Return closes today", title(28))
+    }
+
     @Test fun weeklySummaryHandlesDelayedWorkAndSkipsDuplicates() {
         val monday = Instant.parse("2027-01-11T20:00:00Z").toEpochMilli()
         fun due(offset: Int, last: String? = null, day: Int = 1) =

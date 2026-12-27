@@ -11,7 +11,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /**
- * Unbundled ML Kit Latin OCR wrapper (19.0.2).
+ * Bundled ML Kit Latin OCR works from the first launch, including offline.
  * Runs entirely on-device; images never leave the device.
  */
 class MlKitOcrEngine(private val context: Context) {

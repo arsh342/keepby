@@ -5,6 +5,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -125,12 +127,21 @@ internal fun FloatingTabs(
                 }.then(if (vertical) Modifier.fillMaxWidth().height(step) else Modifier.width(step).fillMaxHeight())
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = .11f), CircleShape),
             )
+            val labels = destinations.map { stringResource(it.label) }
+            val style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp, fontWeight = FontWeight.Medium)
+            val measurer = rememberTextMeasurer()
+            // Preserve a single row and the spoken tab names when enlarged text exceeds the pill.
+            val density = LocalDensity.current
+            val iconOnly = vertical || labels.any { label ->
+                val size = measurer.measure(label, style, softWrap = false).size
+                with(density) { size.height.toDp() > maxHeight - 24.dp || size.width.toDp() > step - 4.dp }
+            }
             val tabs: @Composable () -> Unit = {
                 destinations.forEachIndexed { index, tab ->
                     SamsungNavPillItem(
                         selected = index == selected,
-                        iconOnly = vertical,
-                        label = stringResource(tab.label),
+                        iconOnly = iconOnly,
+                        label = labels[index],
                         iconRes = if (index == selected) tab.activeIcon else tab.icon,
                         onClick = { onSelect(index) },
                         modifier = if (vertical) Modifier.fillMaxWidth().height(step)

@@ -5,6 +5,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import com.arsh.keepby.R
 import androidx.compose.ui.semantics.heading
@@ -18,6 +21,7 @@ internal fun PageHeading(
     title: String,
     subtitle: String? = null,
     root: Boolean = false,
+    onLaunchTitle: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
@@ -27,7 +31,9 @@ internal fun PageHeading(
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 6.dp)) {
-            Text(title, Modifier.semantics { heading() },
+            val titleModifier = if (onLaunchTitle == null) Modifier else Modifier.alpha(0f)
+                .onGloballyPositioned { onLaunchTitle(it.boundsInRoot()) }
+            Text(title, titleModifier.semantics { heading() },
                 style = if (root) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall)
             if (!subtitle.isNullOrBlank()) {
                 Text(subtitle, Modifier.padding(top = 3.dp), style = MaterialTheme.typography.bodyMedium,

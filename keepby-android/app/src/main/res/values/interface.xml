@@ -142,6 +142,8 @@
     <string name="choose_folder">Choose folder</string>
     <string name="choose_calendar">Choose calendar</string>
     <string name="reconnect">Reconnect calendar</string>
+    <string name="cleanup_complete">Cleanup complete</string>
+    <string name="cleanup_totals">%1$d reviewed · %2$d deleted</string>
     <string name="nothing_cleanup">Nothing to clean up</string>
     <string name="details">Details</string>
     <string name="notes">Notes</string>

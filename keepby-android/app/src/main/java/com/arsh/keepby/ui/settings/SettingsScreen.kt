@@ -271,7 +271,7 @@ fun SettingsScreen(
     val edges = screenEdges()
     BoxWithConstraints(modifier = modifier.fillMaxSize().padding(horizontal = KeepByThemeTokens.pageMargin)) {
         val split = maxWidth >= 620.dp && maxHeight >= 460.dp
-        val spacing = Arrangement.spacedBy(14.dp)
+        val spacing = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)
         if (split) {
             Column(verticalArrangement = spacing, modifier = Modifier.padding(top = edges.calculateTopPadding() + 12.dp)) {
                 PageHeading(stringResource(R.string.nav_settings), root = true)

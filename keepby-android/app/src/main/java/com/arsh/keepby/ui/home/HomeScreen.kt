@@ -42,6 +42,7 @@ internal fun HomeScreen(
     onCleanup: () -> Unit,
     onOpen: (String) -> Unit,
     banner: (@Composable () -> Unit)?,
+    onLaunchTitle: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
 ) {
     if (agenda == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
@@ -62,7 +63,8 @@ internal fun HomeScreen(
         item {
             Column(Modifier.padding(horizontal = margin), verticalArrangement = Arrangement.spacedBy(KeepByThemeTokens.sectionGap)) {
                 PageHeading(
-                    title = "KeepBy", subtitle = today.format(dateFormat), root = true,
+                    title = stringResource(R.string.app_name), subtitle = today.format(dateFormat), root = true,
+                    onLaunchTitle = onLaunchTitle,
                     trailing = {
                         Row {
                             IconButton(onClick = onCalendar) { Icon(KeepByIcons.Calendar, stringResource(R.string.monthly_calendar)) }
@@ -73,10 +75,10 @@ internal fun HomeScreen(
                 WeekCard(agenda, selected, onInsights) { selected = if (it == selected) null else it }
                 if (cleanupCount > 0) {
                     Surface(onClick = onCleanup, shape = MaterialTheme.shapes.large,
-                        color = KeepByThemeTokens.semantics.soon.container) {
+                        color = MaterialTheme.colorScheme.surface) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(pluralStringResource(R.plurals.review_count, cleanupCount, cleanupCount), Modifier.weight(1f), color = KeepByThemeTokens.semantics.soon.content)
-                            Text(stringResource(R.string.nav_triage) + " ›", color = KeepByThemeTokens.semantics.soon.content)
+                            Text(pluralStringResource(R.plurals.review_count, cleanupCount, cleanupCount), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
+                            Text(stringResource(R.string.nav_triage) + " ›", color = KeepByThemeTokens.link)
                         }
                     }
                 }
@@ -180,30 +182,22 @@ private fun WeekCard(agenda: Agenda, selected: Long?, onInsights: () -> Unit, on
                     style = MaterialTheme.typography.titleMedium)
             }
             Spacer(Modifier.height(12.dp))
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val columns = if (maxWidth >= 336.dp) 7 else 4
-                val cellWidth = maxWidth / columns
-                Column {
-                    agenda.days.chunked(columns).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                            row.forEach { date ->
-                                val active = selected == date.toEpochDay()
-                                val due = agenda.deadlines[date].orEmpty().size
-                                val label = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")) + ", " + pluralStringResource(R.plurals.due_count, due, due)
-                                Surface(
-                                    onClick = { feedback.performHapticFeedback(HapticFeedbackType.ContextClick); onSelect(date.toEpochDay()) },
-                                    modifier = Modifier.width(cellWidth).semantics { contentDescription = label; this.selected = active },
-                                    color = if (active) KeepByColors.Paper else if (date == agenda.days.first()) KeepByColors.Paper.copy(.18f) else Color.Transparent,
-                                    contentColor = if (active) KeepByColors.InkBlue else KeepByColors.Paper,
-                                    shape = CircleShape,
-                                ) {
-                                    Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(date.dayOfWeek.getDisplayName(TextStyle.NARROW, LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelMedium)
-                                        Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium)
-                                        Box(Modifier.size(5.dp).background(if (due > 0) LocalContentColor.current else Color.Transparent, CircleShape))
-                                    }
-                                }
-                            }
+            Row(Modifier.fillMaxWidth()) {
+                agenda.days.forEach { date ->
+                    val active = selected == date.toEpochDay()
+                    val due = agenda.deadlines[date].orEmpty().size
+                    val label = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")) + ", " + pluralStringResource(R.plurals.due_count, due, due)
+                    Surface(
+                        onClick = { feedback.performHapticFeedback(HapticFeedbackType.ContextClick); onSelect(date.toEpochDay()) },
+                        modifier = Modifier.weight(1f).semantics { contentDescription = label; this.selected = active },
+                        color = if (active) KeepByColors.Paper else if (date == agenda.days.first()) KeepByColors.Paper.copy(.18f) else Color.Transparent,
+                        contentColor = if (active) KeepByColors.InkBlue else KeepByColors.Paper,
+                        shape = CircleShape,
+                    ) {
+                        Column(Modifier.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(date.dayOfWeek.getDisplayName(TextStyle.NARROW, LocalConfiguration.current.locales[0]), maxLines = 1, style = MaterialTheme.typography.labelMedium)
+                            Text(date.dayOfMonth.toString(), maxLines = 1, style = MaterialTheme.typography.titleMedium)
+                            Box(Modifier.size(5.dp).background(if (due > 0) LocalContentColor.current else Color.Transparent, CircleShape))
                         }
                     }
                 }

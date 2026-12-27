@@ -166,6 +166,8 @@
     <string name="choose_folder">Elegir carpeta</string>
     <string name="choose_calendar">Elegir calendario</string>
     <string name="reconnect">Reconectar calendario</string>
+    <string name="cleanup_complete">Limpieza completada</string>
+    <string name="cleanup_totals">Revisados: %1$d · Eliminados: %2$d</string>
     <string name="nothing_cleanup">Nada que limpiar</string>
     <string name="details">Detalles</string>
     <string name="notes">Notas</string>

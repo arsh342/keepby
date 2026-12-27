@@ -10,6 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.arsh.keepby.core.model.CaptureSummary
 
+// Keep a real record below the slot so it never ends the list above navigation.
+private const val RECORDS_BEFORE_BANNER = 3
+
 internal fun LazyListScope.captureRows(
     items: List<CaptureSummary>,
     nowEpochMs: Long,
@@ -32,10 +35,10 @@ internal fun LazyListScope.captureRows(
             }
         }
     }
-    if (banner != null && items.size > 5) {
-        rows(items.take(5))
+    if (banner != null && items.size > RECORDS_BEFORE_BANNER) {
+        rows(items.take(RECORDS_BEFORE_BANNER))
         item(key = "inline-banner", contentType = "banner") { banner() }
-        rows(items.drop(5))
+        rows(items.drop(RECORDS_BEFORE_BANNER))
     } else {
         rows(items)
     }

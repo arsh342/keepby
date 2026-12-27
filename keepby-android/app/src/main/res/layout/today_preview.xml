@@ -2,8 +2,8 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center_vertical" android:padding="14dp"
     android:background="@drawable/widget_pill">
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    <TextView style="@style/WidgetText" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:text="@string/today_title" android:textColor="#FFFFFF" android:textSize="13sp"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:text="@string/today_sample" android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold"/>
+        android:text="@string/today_sample" android:textColor="#FFFFFF" android:textSize="22sp" style="@style/WidgetStrong"/>
 </LinearLayout>

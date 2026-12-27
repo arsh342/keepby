@@ -6,10 +6,10 @@
         android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
         <LinearLayout android:id="@+id/compact_title" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
             android:gravity="center" android:orientation="vertical">
-            <TextView android:id="@+id/week_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            <TextView style="@style/WidgetText" android:id="@+id/week_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:maxLines="1" android:ellipsize="end" android:textSize="12sp" />
             <TextView android:id="@+id/week_summary" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:maxLines="1" android:ellipsize="end" android:textSize="17sp" android:textStyle="bold" />
+                android:maxLines="1" android:ellipsize="end" android:textSize="17sp" style="@style/WidgetStrong" />
         </LinearLayout>
         <LinearLayout android:id="@+id/week_days" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="4"
             android:orientation="vertical" android:gravity="center" />
